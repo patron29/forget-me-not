@@ -57,29 +57,36 @@ A location-based reminder app that sends you notifications when you arrive at sp
 
 ## Tech Stack
 
-- **React Native** 0.81.5
-- **Expo** SDK 54
+- **React Native** 0.88.1
+- **Expo** SDK 58 (dev client build, `expo-dev-client`)
 - **Expo Location** - Geolocation and geofencing
 - **Expo Notifications** - Local push notifications
 - **Expo Task Manager** - Background location tracking
-- **React Navigation** - Bottom tabs navigation
+- **React Navigation** - Bottom tabs + native stack navigation
 - **AsyncStorage** - Local data persistence
 - **Expo Speech** - Text-to-speech functionality
+- **Expo Speech Recognition** - Voice input
+- **RevenueCat** (`react-native-purchases`) - Premium subscriptions (demo mode until SDK keys are set)
+- **NativeWind + Tailwind CSS** - Styling
+- **Google Places API (New, v1)** - Business / location search
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
-- npm or yarn
-- Expo CLI
-- Expo Go app (for mobile testing)
+- Node.js v20.19 or higher (Expo SDK 58 requirement)
+- npm
+- Expo CLI (via `npx expo`)
+- A development build (`expo-dev-client`) — the app uses background location and native modules, so it does not run fully in Expo Go
 
 ### Installation
 
 ```bash
 # Install dependencies
 npm install
+
+# Copy the env template and fill in your keys (see `.env.example`)
+cp .env.example .env
 
 # Start the development server
 npm start
@@ -88,6 +95,13 @@ npm start
 npm run ios        # iOS simulator
 npm run android    # Android emulator
 npm run web        # Web browser (limited functionality)
+```
+
+### Tests and typecheck
+
+```bash
+npm test           # Jest — 8 suites, 58 tests
+npm run typecheck  # tsc --noEmit
 ```
 
 ### Permissions Required
@@ -104,19 +118,36 @@ The app requires the following permissions:
 forget-me-not/
 ├── src/
 │   ├── components/
-│   │   ├── ReminderItem.js      # Individual reminder component
-│   │   ├── VoiceInput.js        # Voice recording button
-│   │   └── LocationPicker.js    # Location selection modal
+│   │   ├── ReminderItem.tsx       # Individual reminder component
+│   │   ├── VoiceInput.tsx         # Voice recording button
+│   │   ├── LocationPicker.tsx     # Location selection modal
+│   │   ├── BusinessSearch.tsx     # Places API business search
+│   │   ├── PremiumBadge.tsx       # Premium / lock badges
+│   │   ├── ErrorBoundary.tsx      # Crash boundary
+│   │   └── ui/                    # Shared themed primitives (Card, buttons, …)
 │   ├── screens/
-│   │   ├── ReminderListScreen.js    # Main reminders view
-│   │   ├── ReminderHistoryScreen.js # Completed reminders
-│   │   └── LocationsScreen.js       # Location groups view
-│   └── utils/
-│       └── ReminderContext.js   # Global state & geofencing
-├── assets/                      # App icons and images
-├── App.js                       # Root component
-├── app.json                     # Expo configuration
-└── package.json                 # Dependencies
+│   │   ├── ReminderListScreen.tsx     # Main reminders view
+│   │   ├── ReminderHistoryScreen.tsx  # Completed reminders
+│   │   ├── LocationsScreen.tsx        # Location groups view
+│   │   ├── SettingsScreen.tsx         # Settings, incl. support + rate links
+│   │   ├── PaywallScreen.tsx          # RevenueCat paywall
+│   │   ├── TermsScreen.tsx            # Terms of service
+│   │   └── PrivacyScreen.tsx          # Privacy policy (in-app copy)
+│   ├── services/
+│   │   └── placesService.ts       # Google Places API (New, v1) client
+│   ├── utils/
+│   │   ├── ReminderContext.tsx    # Global state & geofencing
+│   │   ├── SubscriptionContext.tsx# RevenueCat subscription state
+│   │   ├── ThemeContext.tsx       # Light/dark theme + design tokens
+│   │   └── geofencing.ts          # Distance / throttle helpers
+│   ├── navigation.ts              # Root stack param list
+│   └── types.ts                   # Shared domain types
+├── __tests__/                     # Jest suites (8 files, 58 tests)
+├── assets/                        # App icons and images
+├── App.js                         # Root component (tabs + stack)
+├── app.json                       # Expo configuration
+├── eas.json                       # EAS build/submit profiles
+└── package.json                   # Dependencies
 ```
 
 ## How Geofencing Works
@@ -198,19 +229,14 @@ store listings only a human can set up:
 
 ### Store listings
 
-- [ ] **Host the privacy policy** (`PRIVACY_POLICY.md`) at a public URL — both
-      stores require one, and Google Play's sensitive-permission declaration
-      for `ACCESS_BACKGROUND_LOCATION` depends on it.
+- [x] **Host the privacy policy** (`PRIVACY_POLICY.md`) at a public URL — live at https://muse.ai/s/forget-me-not-privacy-policy-xcxh6xk1vbijxcg/5tXKm0chDeBsFEDN6O9G1y5ihqeFIz-PV9auPT5_Ftw
 - [ ] **Google Play**: complete the background-location declaration (include a
       short video of the reminder flow) and the Data Safety form.
 - [ ] **App Store**: after the listing exists, put the numeric App Store ID in
       `IOS_APP_STORE_ID` (`src/screens/SettingsScreen.tsx`) so the iOS "Rate
       the App" row appears. Expect review questions about background location;
       the reviewer notes should explain the geofenced-reminder use case.
-- [ ] **Notification icon (Android)**: `expo-notifications` currently uses the
-      full-color app icon; supply a white-on-transparent ~96×96 PNG and point
-      the `expo-notifications` plugin `icon` at it, or status-bar icons render
-      as a blank square.
+- [x] **Notification icon (Android)**: white-on-transparent ~96×96 PNG at `assets/notification-icon.png`, wired to the `expo-notifications` plugin `icon` in `app.json`.
 - [ ] Verify the support address `support@forgetmenot.app` (or change
       `SUPPORT_EMAIL` in `src/screens/SettingsScreen.tsx`).
 

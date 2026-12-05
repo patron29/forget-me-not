@@ -1,8 +1,9 @@
 // Jest setup file for React Native testing
 
-// Mock AsyncStorage
+// Mock AsyncStorage (v3 moved the jest mock: '.../jest' instead of
+// '.../jest/async-storage-mock')
 jest.mock('@react-native-async-storage/async-storage', () =>
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock')
+  require('@react-native-async-storage/async-storage/jest')
 );
 
 // Mock expo-location

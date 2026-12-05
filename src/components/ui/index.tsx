@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Animated,
   StyleProp,
   ViewStyle,
   GestureResponderEvent,
@@ -216,5 +215,3 @@ export function PrimaryButton({ label, onPress, icon, disabled, style, tone = 'p
     </TouchableOpacity>
   );
 }
-
-export const AnimatedCard = Animated.createAnimatedComponent(View);

@@ -652,23 +652,6 @@ export const autocompleteSearch = async (
   }
 };
 
-// Removed autocompleteSearchWithSDK - now using New Places API (v1) exclusively
-
-/**
- * Search for specific place addresses using Places Autocomplete
- * This is for finding a specific location of a business
- * @param businessName - Name of the business
- * @param query - Additional search query (optional)
- * @returns Array of place suggestions with addresses
- */
-export const searchSpecificPlaces = async (
-  businessName: string,
-  query: string = ''
-): Promise<PlaceResult[]> => {
-  const searchQuery = query ? `${businessName} ${query}` : businessName;
-  return autocompleteSearch(searchQuery);
-};
-
 /**
  * Get detailed information about a place using New Places API (v1)
  * @param placeId - Google Place ID
@@ -705,15 +688,4 @@ export const getPlaceDetailsNew = async (placeId: string): Promise<PlaceDetails 
     console.error('Error getting place details:', error);
     return null;
   }
-};
-
-/**
- * Get detailed information about a place including coordinates (Legacy - kept for compatibility)
- * @param placeId - Google Place ID
- * @returns Place details with coordinates
- * @deprecated Use getPlaceDetailsNew instead
- */
-export const getPlaceDetails = async (placeId: string): Promise<PlaceDetails | null> => {
-  // Forward to new API
-  return getPlaceDetailsNew(placeId);
 };

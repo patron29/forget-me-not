@@ -61,8 +61,8 @@ eas.json                  EAS build/submit profiles
    places through `placesService.ts`.
 2. `ReminderContext` holds all reminders in React state and persists them
    to AsyncStorage on every change. On launch it loads the stored reminders.
-3. Each reminder has a location (latitude/longitude), a radius (default
-   100 m, configurable 50–1000 m), and a trigger count.
+3. Each reminder has a location (latitude/longitude), a radius (fixed
+   at 100 m), and a trigger count.
 
 ### Geofencing (the core loop)
 

@@ -21,7 +21,7 @@ A location-based reminder app that sends you notifications when you arrive at sp
 - **Automatic Geofencing**: Get notified when you enter the location radius
 - **Voice & Text Input**: Add reminders using voice commands or text
 - **Current Location Detection**: Quickly select your current location
-- **Custom Radius**: Set how close you need to be (50-1000 meters)
+- **Fixed 100 m Radius**: Get notified when you arrive within 100 meters of the place
 - **Location Groups**: View all reminders organized by location
 - **History Tracking**: See completed reminders with timestamps
 - **Text-to-Speech**: Listen to your reminders read aloud
@@ -32,7 +32,7 @@ A location-based reminder app that sends you notifications when you arrive at sp
 
 1. **Create a Reminder**: Enter what you need to remember (e.g., "Buy BPO")
 2. **Select Location**: Choose the place where you want to be reminded (e.g., "CVS Pharmacy")
-3. **Set Radius**: Define how close you need to be (default: 200 meters)
+3. **Arrive**: The app watches a fixed 100-meter radius around the place
 4. **Get Notified**: When you arrive at the location, you'll receive a notification
 5. **Mark Complete**: Check off the reminder when done
 
@@ -199,7 +199,7 @@ The app uses Expo Location's geofencing capabilities to monitor your location in
 
 1. Verify location permissions are granted
 2. Check that location services are enabled on your device
-3. Try increasing the radius for reminders
+3. Make sure you came within 100 meters of the saved place
 4. Ensure the app has background location permission
 
 ## Production Release Checklist

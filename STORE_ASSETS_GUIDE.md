@@ -9,7 +9,7 @@ This guide helps you create all the required assets for your Google Play Store l
 | Asset | Size | Status | Location |
 |-------|------|--------|----------|
 | App Icon | 512 x 512 px | ✅ Ready | `assets/store/icon-512.png` |
-| Feature Graphic | 1024 x 500 px | ❌ Need to create | - |
+| Feature Graphic | 1024 x 500 px | ✅ Ready | `assets/store/feature-graphic-1024x500.png` |
 | Phone Screenshots | 1080 x 1920 px (or 9:16) | ❌ Need to capture | - |
 
 ---

@@ -31,13 +31,13 @@ variable — never hardcode it in source. Copy `.env.example` to `.env` (which
 is gitignored) and set your key there:
 
 ```bash
-EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=AIzaSyC...your-actual-key-here
+EXPO_PUBLIC_GOOGLE_PLACES_API_KEY=your_places_api_key_here
 ```
 
 For EAS builds, set the same variable as an EAS environment variable:
 
 ```bash
-eas env:create --environment production --name EXPO_PUBLIC_GOOGLE_PLACES_API_KEY --value AIzaSyC...
+eas env:create --environment production --name EXPO_PUBLIC_GOOGLE_PLACES_API_KEY --value your_places_api_key_here
 ```
 
 **Important:** Never commit a real API key. `EXPO_PUBLIC_` values are embedded
@@ -74,9 +74,9 @@ Google Places API requires billing to be enabled, but includes $200 free credit 
      - API results will also appear if configured
      - Select from the results
 
-5. **Set your alert radius**
-   - Default: 200 meters
-   - This controls how close you need to be to trigger
+5. **Alert radius**
+   - Fixed at 100 meters
+   - You are notified when you come within 100 meters of a matching location
 
 6. **Save the reminder**
 
@@ -92,7 +92,7 @@ When chain mode is enabled:
 
 1. **Every 30 seconds** (or when you move 50 meters), the app checks your location
 2. It searches for nearby locations matching the business name **within 5km radius**
-3. If ANY matching location is within your **alert radius** (e.g., 200m), you get notified
+3. If ANY matching location is within the **100 m alert radius**, you get notified
 4. The notification shows the specific location you're near
 
 ### Example Notification
@@ -132,11 +132,10 @@ Chain mode reminders are visually different:
 - "The CVS near my house" (not searchable)
 - Abbreviations that aren't commonly used
 
-### Radius Settings
+### Alert Radius
 
-- **50-100m:** Very close proximity (useful for small stores)
-- **200m:** Default, good for most situations
-- **500-1000m:** Large shopping areas or malls
+The alert radius is fixed at **100 meters** for every reminder. There is
+no per-reminder radius setting in the current version.
 
 ## Troubleshooting
 

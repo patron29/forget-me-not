@@ -1,0 +1,52 @@
+# todo-voice-app (Forget Me Not) — .skills system config.
+# Every value below traces to a real repo file.
+
+project: todo-voice-app
+version: 0.1.0
+root_index: SKILLS.md
+config: .skills/config.yaml
+
+sources:
+  - SKILLS.md
+  - README.md
+  - CHAIN_MODE_SETUP.md
+  - package.json
+  - app.json
+  - eas.json
+  - tsconfig.json
+  - jest.setup.js
+
+paths:
+  rules:
+    - .skills/rules/coding-standards.md
+    - .skills/rules/testing-guidelines.md
+    - .skills/rules/security-rules.md
+  agents:
+    - .skills/agents/code-reviewer.md
+    - .skills/agents/test-generator.md
+    - .skills/agents/refactor-specialist.md
+    - .skills/agents/security-auditor.md
+  prompts:
+    - .skills/prompts/adr-generator.prompt.md
+    - .skills/prompts/bug-analysis.prompt.md
+    - .skills/prompts/skills/todo-voice-app.md
+  docs:
+    - SKILLS.md
+    - README.md
+    - CHAIN_MODE_SETUP.md
+    - PRIVACY_POLICY.md
+    - STORE_ASSETS_GUIDE.md
+    - QA_TESTING_REPORT.md
+
+gates:
+  # Both must pass before submitting. There is no lint gate in this repo.
+  - command: npm test
+    note: Jest suite, 8 files in __tests__/ (last full-run result TODO(owner) — not run during scaffold writing)
+  - command: npm run typecheck
+    note: tsc --noEmit must report zero errors
+
+schedules: [] # no cron/CI schedules in this repo (no .github/workflows)
+
+protected: [] # no do-not-touch content files; the permission and
+  # background-location flows in src/utils/ReminderContext.tsx are
+  # store-review-sensitive — do not weaken them without owner approval.

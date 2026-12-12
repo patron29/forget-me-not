@@ -83,7 +83,7 @@ A location-based reminder app that sends you notifications when you arrive at sp
 
 ```bash
 # Install dependencies
-npm install
+npm ci
 
 # Copy the env template and fill in your keys (see `.env.example`)
 cp .env.example .env

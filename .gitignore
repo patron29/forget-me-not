@@ -43,3 +43,4 @@ yarn-error.*
 
 # store credentials — never commit
 google-service-account.json
+.vercel

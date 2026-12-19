@@ -102,7 +102,7 @@ directly over HTTPS:
 The API key comes from `EXPO_PUBLIC_GOOGLE_PLACES_API_KEY`. `EXPO_PUBLIC_`
 vars are embedded in the client bundle, so the key must be restricted in
 Google Cloud Console (Places API only + app identifiers) — see
-[AGENTS.md](../AGENTS.md).
+[SETUP.md](SETUP.md).
 
 ### Subscriptions (demo mode)
 
@@ -154,7 +154,7 @@ EAS Build/Submit only — no local native builds in CI, no backend to deploy.
 - `npm run typecheck` (`tsc --noEmit`) — keep clean.
 - There is **no lint setup**: ESLint + `eslint-config-expo` cannot run
   while the project uses TypeScript 7.0.2 (`@typescript-eslint` has no TS 7
-  support yet). See [AGENTS.md](../AGENTS.md).
+  support yet, and crashes at startup).
 - Known flake: the `ThemeContext > exposes design tokens` test timed out
   once under full-suite parallel load and passes alone. Investigate a
   future red run there rather than assuming it is flaky.

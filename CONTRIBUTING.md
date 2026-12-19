@@ -1,8 +1,11 @@
 # Contributing to Forget Me Not
 
 Thanks for helping. This project is small and the rules below keep it that
-way. Read [AGENTS.md](AGENTS.md) first — it is the working guide for this
-codebase — and [docs/SETUP.md](docs/SETUP.md) to get running locally.
+way. Read [docs/SETUP.md](docs/SETUP.md) to get running locally and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it is built. The numbered
+rules are in [.skills/rules/](.skills/rules); AI assistants start at
+[SKILLS.md](SKILLS.md). Some files may only be changed under a condition: see
+`protected` in [.skills/config.yaml](.skills/config.yaml).
 
 ## Branch and commit conventions
 
@@ -10,24 +13,29 @@ codebase — and [docs/SETUP.md](docs/SETUP.md) to get running locally.
   `fix/<thing>`, `feat/<thing>`, `docs/<thing>`, `chore/<thing>`.
 - One logical change per commit. Write commit messages in the imperative
   mood ("Add radius picker", not "Added radius picker").
-- Do not commit directly to `main` from a local checkout that is ahead or
-  behind `origin/main` with an empty diff — see the "Git sync" note in
-  [AGENTS.md](AGENTS.md). A plain `git pull` can create a junk merge commit
-  in that situation; commit first, then `git fetch && git rebase origin/main`.
+- Do not commit directly to `main`. An AI assistant pushes only when its task
+  says so.
+- Local `main` can be ahead of and behind `origin/main` with an **empty diff**
+  (the same commit made again on the website). A plain `git pull` would then
+  create a junk merge commit. Commit local work first, then
+  `git fetch && git rebase origin/main`. Never run `git reset --hard` while
+  there are uncommitted changes.
 - Never force-push.
 
 ## Checks to run before submitting
 
 ```bash
-npm test           # Jest — 10 suites, 68 tests; must be fully green
-npm run typecheck  # tsc --noEmit; must be clean
+npm run typecheck
+npm test
+npm run build:web
+python3 .skills/scripts/validate.py
 ```
 
 There is no lint script (ESLint is blocked upstream while the project uses
-TypeScript 7 — see [AGENTS.md](AGENTS.md)). Until lint exists, keep the
+TypeScript 7; rule CS-20). Until lint exists, keep the
 diff tidy by hand: no unused imports/exports, no dead code, no
-`console.log` left in (production builds strip `console` via Babel, but
-don't rely on that).
+`console.log` left in (production builds strip it via Babel, but keep
+`console.warn` and `console.error`).
 
 If you touched geofencing, notifications, or permissions, say so in the
 PR description and note how you tested it (emulator/simulator vs real
@@ -77,6 +85,15 @@ device — background location behaves differently on each).
 ## Docs
 
 If your change alters setup, commands, architecture, or the release
-process, update the matching doc in the same PR: [AGENTS.md](AGENTS.md),
+process, update the matching doc in the same PR:
 [docs/SETUP.md](docs/SETUP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-or [README.md](README.md). Keep links pointing at files that exist.
+or [README.md](README.md). Keep links pointing at files that exist. Add a line
+under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a user
+could notice, and record a decision that is hard to reverse in
+[docs/adr/](docs/adr/README.md).
+
+## Reporting a security problem
+
+Do not open a public issue, and never include a secret value.
+TODO(owner): say where to send reports. GitHub's private reporting is off for
+this repository, and the support address in the app has not been verified.

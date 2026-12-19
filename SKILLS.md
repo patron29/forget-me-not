@@ -1,93 +1,105 @@
-# SKILLS.md — todo-voice-app skills system index
+# Forget Me Not
 
-Forget Me Not — a location-based reminder mobile app (Expo SDK 54 + React Native 0.81.5 + React 19.1.0). Pre-release: no store listing yet, see the Production Release Checklist in `README.md`.
-Start here, then read the rules in `.skills/rules/` before editing.
-Think of this file as the table of contents: the entry point to
-everything an agent needs for this repo.
+A reminder app that notifies people when they arrive at the place a reminder
+is tied to. Reminders are stored on the phone; there is no backend and no
+account. Built with Expo SDK 58, React Native, TypeScript, NativeWind,
+RevenueCat and the Google Places API. It is not in the app stores yet. Open
+questions go to the repository owner.
 
-## What `.skills/` holds
+This file is the entry point for AI coding assistants: the table of
+contents for everything needed to work in this repository. It links; the
+detail lives in the files it points to. Read it first, every session.
 
-- [`.skills/config.yaml`](.skills/config.yaml) — system config: project and
-  version, inventory of rules/agents/prompts paths, pre-submit gates,
-  schedules, and protected paths.
-- [`.skills/rules/`](.skills/rules) — always-on working rules (see below).
-- [`.skills/agents/`](.skills/agents) — task agents:
-  - [code-reviewer](.skills/agents/code-reviewer.md) — review gate
-  - [test-generator](.skills/agents/test-generator.md) — test author
-  - [refactor-specialist](.skills/agents/refactor-specialist.md) — safe refactors
-  - [security-auditor](.skills/agents/security-auditor.md) — security checklist audit
-- [`.skills/prompts/`](.skills/prompts) — reusable prompts:
-  - [adr-generator](.skills/prompts/adr-generator.prompt.md) — draft a new ADR
-  - [bug-analysis](.skills/prompts/bug-analysis.prompt.md) — diagnose a bug
-  - [todo-voice-app](.skills/prompts/skills/todo-voice-app.md) — project-level skill playbook
+## At the start of every session
 
-## How rules, agents, and prompts are used
+1. Read [agent conduct](.skills/rules/agent-conduct.md), unless it is
+   already loaded, and the rule files below that cover your change before
+   you make it.
+2. Before editing a file, check `protected` in
+   [.skills/config.yaml](.skills/config.yaml).
+3. If this work was started in an earlier session, find its handoff in
+   [docs/runbooks/handoffs/](docs/runbooks/handoffs/README.md) and use the
+   [session-resume](.skills/prompts/session-resume.prompt.md) prompt.
 
-- **Rules** apply to every change: follow
-  [coding-standards](.skills/rules/coding-standards.md),
-  [testing-guidelines](.skills/rules/testing-guidelines.md), and
-  [security-rules](.skills/rules/security-rules.md) before editing, and
-  re-check the protected paths in `.skills/config.yaml` before submitting.
-- **Agents** are picked per task: a geofencing/permissions/billing change
-  gets code-reviewer plus security-auditor; new behavior gets
-  test-generator; cleanup gets refactor-specialist. Open the agent file,
-  follow its checklist, and report in its output format.
-- **Prompts** are copy-in starters for recurring jobs: fill the variables
-  at the top of the prompt file, then run its steps in order.
-
-## Exact commands
-
-From `package.json` scripts (verified in the manifest, not run here):
+## Commands
 
 ```bash
-npm install          # install dependencies (repo has package-lock.json)
-npm start            # Expo dev server
-npm run ios          # open iOS simulator
-npm run android      # open Android emulator
-npm run web          # web build (location/notifications limited)
-npm test             # Jest suite (8 files in __tests__/)
-npm run test:watch   # Jest watch mode
-npm run test:coverage# Jest with coverage
-npm run typecheck    # tsc --noEmit
+# Install dependencies
+npm ci
+
+# Run the project locally
+npm start
+
+# Gates: every one must pass before a change is called done
+npm run typecheck
+npm test
+npm run build:web
+python3 .skills/scripts/validate.py
 ```
 
-There is no lint script and no ESLint config. Never invent a lint command.
+There is no lint command (CS-20). Building for or submitting to the stores
+(`eas`) needs the owner's go-ahead (AC-09).
 
-Release commands below are documented in `README.md`, not verified here;
-do not run them unasked (they need human-owned accounts and secrets):
+Run and report the gates with the
+[verify-change](.skills/prompts/skills/verify-change/SKILL.md) skill. The
+same commands are defined under `commands` and `gates` in
+[.skills/config.yaml](.skills/config.yaml).
 
-```bash
-eas build --profile production --platform all
-eas submit --platform android   # uses ./google-service-account.json (gitignored)
-eas submit --platform ios
-```
+## Rules: always in force
 
-Before submitting any change, run `npm test` and `npm run typecheck` —
-both must pass.
+| Rules | Ids | Covers |
+|-------|-----|--------|
+| [Agent conduct](.skills/rules/agent-conduct.md) | `AC` | How an assistant works here: grounding, scope, approvals, honest reporting |
+| [Coding standards](.skills/rules/coding-standards.md) | `CS` | Style, naming, structure, and this project's conventions |
+| [Testing guidelines](.skills/rules/testing-guidelines.md) | `TG` | What a change must prove, and how tests are written |
+| [Security rules](.skills/rules/security-rules.md) | `SEC` | Secrets, input, access control, and this project's controls |
+| [Documentation rules](.skills/rules/documentation.md) | `DOC` | What gets written down, where, and how it stays true |
 
-## Links
+## Agents: specialist roles
 
-Rules:
+Run one in a fresh session, or as a subagent, and give it the work rather
+than your opinion of the work.
 
-- [coding-standards](.skills/rules/coding-standards.md)
-- [testing-guidelines](.skills/rules/testing-guidelines.md)
-- [security-rules](.skills/rules/security-rules.md)
+| Agent | Use it to |
+|-------|-----------|
+| [code-reviewer](.skills/agents/code-reviewer.md) | Review a diff before it is submitted |
+| [security-auditor](.skills/agents/security-auditor.md) | Look for vulnerabilities, leaked secrets and risky dependencies |
 
-Agents and prompts:
+## Prompts: task starters
 
-- [code-reviewer](.skills/agents/code-reviewer.md)
-- [test-generator](.skills/agents/test-generator.md)
-- [refactor-specialist](.skills/agents/refactor-specialist.md)
-- [security-auditor](.skills/agents/security-auditor.md)
-- [adr-generator](.skills/prompts/adr-generator.prompt.md)
-- [bug-analysis](.skills/prompts/bug-analysis.prompt.md)
-- [todo-voice-app project skill](.skills/prompts/skills/todo-voice-app.md)
+| Prompt | Use it to |
+|--------|-----------|
+| [bug-analysis](.skills/prompts/bug-analysis.prompt.md) | Find the cause of a failure and fix it with a test |
+| [adr-generator](.skills/prompts/adr-generator.prompt.md) | Record a significant decision |
+| [session-handoff](.skills/prompts/session-handoff.prompt.md) | Write down where unfinished work stands |
+| [session-resume](.skills/prompts/session-resume.prompt.md) | Continue from a handoff |
 
-Repo docs (all that exist — there is no CONTRIBUTING.md, CHANGELOG.md, or docs/):
+## Skills: procedures loaded when needed
 
-- [SKILLS.md](SKILLS.md) — this index, read first
-- [README.md](README.md) — project overview + Production Release Checklist
-- [CHAIN_MODE_SETUP.md](CHAIN_MODE_SETUP.md) — chain-mode setup
-- [PRIVACY_POLICY.md](PRIVACY_POLICY.md) — must be hosted at a public URL before store submission
-- [STORE_ASSETS_GUIDE.md](STORE_ASSETS_GUIDE.md) — store assets notes
-- [QA_TESTING_REPORT.md](QA_TESTING_REPORT.md) — QA notes
+| Skill | Use it when |
+|-------|-------------|
+| [verify-change](.skills/prompts/skills/verify-change/SKILL.md) | Finishing any change |
+| [dependency-upgrade](.skills/prompts/skills/dependency-upgrade/SKILL.md) | Updating packages or answering a security advisory |
+| [skill-authoring](.skills/prompts/skills/skill-authoring/SKILL.md) | Adding or changing a rule, agent, prompt or skill |
+
+## Documents
+
+| Read | For |
+|------|-----|
+| [README.md](README.md) | What the project is and how to run it |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose and submit a change |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, release by release |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the app is built, its services and its release path |
+| [docs/SETUP.md](docs/SETUP.md) | Running it locally, the environment variables, problems |
+| [CHAIN_MODE_SETUP.md](CHAIN_MODE_SETUP.md) | Reminders for any shop of a chain, and what they cost |
+| [STORE_ASSETS_GUIDE.md](STORE_ASSETS_GUIDE.md) | Pictures and text for the store listing |
+| [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | What users are told about their data |
+| [QA_TESTING_REPORT.md](QA_TESTING_REPORT.md) | A test report from 2025-12-05, kept as history |
+| [docs/adr/](docs/adr/README.md) | Why significant decisions were made |
+| [docs/runbooks/handoffs/](docs/runbooks/handoffs/README.md) | Where unfinished work stands |
+
+## Keeping this system working
+
+How the pieces fit, how to add to them, and what each validator check means
+is in [.skills/README.md](.skills/README.md). After changing anything under
+`.skills/`, run `python3 .skills/scripts/sync.py` and then the validator.

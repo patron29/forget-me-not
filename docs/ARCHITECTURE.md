@@ -46,7 +46,7 @@ src/
   types.ts                shared domain types (Reminder, LocationData, …)
   navigation.ts           root stack param list
   test-utils.tsx          test render helpers
-__tests__/                8 Jest suites, 58 tests
+__tests__/                10 Jest suites, 68 tests
 assets/                   icons, splash, notification icon
 app.json                  Expo config (bundle ids, permissions, EAS project)
 eas.json                  EAS build/submit profiles
@@ -148,7 +148,7 @@ EAS Build/Submit only — no local native builds in CI, no backend to deploy.
 
 ## Testing
 
-- Jest (jest-expo preset), 8 suites / 58 tests in `__tests__/`, one suite
+- Jest (jest-expo preset), 10 suites / 68 tests in `__tests__/`, one suite
   per major module. `npm test`, `npm run test:watch`,
   `npm run test:coverage`.
 - `npm run typecheck` (`tsc --noEmit`) — keep clean.
@@ -158,5 +158,5 @@ EAS Build/Submit only — no local native builds in CI, no backend to deploy.
 - Known flake: the `ThemeContext > exposes design tokens` test timed out
   once under full-suite parallel load and passes alone. Investigate a
   future red run there rather than assuming it is flaky.
-- No CI. No EAS build or real-device run has been done from this checkout
+- CI runs typecheck, tests and the web export. No EAS build or real-device run has been done from this checkout
   in the current pass — verify on a device/emulator before release.

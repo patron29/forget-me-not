@@ -11,7 +11,15 @@ import type { LocationData } from '../types';
 // by anyone who inspects the app. This key MUST be restricted in the Google
 // Cloud console (by app bundle id / SHA and to the Places API only) — the
 // app code cannot keep it secret.
-const GOOGLE_PLACES_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY || '';
+//
+// The website needs its own key, restricted by web address: the app key only
+// accepts the app's own identifiers, which a browser cannot send. Production
+// builds drop the branch for other platforms, so the app key is not published
+// with the website.
+const GOOGLE_PLACES_API_KEY =
+  Platform.OS === 'web'
+    ? process.env.EXPO_PUBLIC_GOOGLE_PLACES_WEB_API_KEY || ''
+    : process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY || '';
 
 // Must match ios.bundleIdentifier / android.package in app.json. Google uses
 // these headers to enforce application restrictions on the API key; without
@@ -291,7 +299,7 @@ export const findNearbyChainLocations = async (
             radius: Math.min(Math.max(radius, 0), 50000),
           },
         },
-        pageSize: 20,
+        pageSize: CHAIN_PAGE_SIZE,
         languageCode: 'en',
       }),
     });
@@ -329,8 +337,71 @@ export const findNearbyChainLocations = async (
   }
 };
 
+const CHAIN_PAGE_SIZE = 20;
+/** Shops rarely open or close: look the same area up again after a day. */
+const CHAIN_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/** A full page means there may be more shops nearby than we were told about. */
+const CHAIN_FULL_PAGE_REACH_M = 1000;
+
+interface ChainCacheEntry {
+  latitude: number;
+  longitude: number;
+  /** Metres around the search point that the list can be trusted for. */
+  reach: number;
+  fetchedAt: number;
+  places: NearbyPlaceResult[];
+}
+
+// Last lookup per business name. The app checks the location every 30 seconds
+// or 50 metres; without this each check would be a paid request.
+const chainCache = new Map<string, ChainCacheEntry>();
+
+async function getChainLocations(
+  latitude: number,
+  longitude: number,
+  businessName: string,
+  searchRadius: number,
+  proximityRadius: number
+): Promise<NearbyPlaceResult[]> {
+  const key = businessName.trim().toLowerCase();
+  const cached = chainCache.get(key);
+  if (
+    cached &&
+    Date.now() - cached.fetchedAt < CHAIN_CACHE_TTL_MS &&
+    calculateDistance(latitude, longitude, cached.latitude, cached.longitude) +
+      proximityRadius <=
+      cached.reach
+  ) {
+    return cached.places;
+  }
+
+  const places = await findNearbyChainLocations(
+    latitude,
+    longitude,
+    businessName,
+    searchRadius
+  );
+  // Offline or refused: the old list is better than nothing. Not stored, so
+  // the next check tries again.
+  if (!places) return cached?.places ?? [];
+
+  chainCache.set(key, {
+    latitude,
+    longitude,
+    reach:
+      places.length >= CHAIN_PAGE_SIZE
+        ? Math.min(searchRadius, CHAIN_FULL_PAGE_REACH_M)
+        : searchRadius,
+    fetchedAt: Date.now(),
+    places,
+  });
+  return places;
+}
+
 /**
- * Check if current location matches any nearby chain locations
+ * Check if current location matches any nearby chain locations. Distances are
+ * worked out on the device; the Places API is only asked again after leaving
+ * the area already looked up.
  * @param currentLat - Current latitude
  * @param currentLng - Current longitude
  * @param businessName - Name of the business/chain
@@ -346,16 +417,13 @@ export const checkChainProximity = async (
   proximityRadius: number = 200
 ): Promise<NearbyPlaceWithDistance | null> => {
   try {
-    const nearbyLocations = await findNearbyChainLocations(
+    const nearbyLocations = await getChainLocations(
       currentLat,
       currentLng,
       businessName,
-      searchRadius
+      searchRadius,
+      proximityRadius
     );
-
-    if (!nearbyLocations || nearbyLocations.length === 0) {
-      return null;
-    }
 
     // Calculate distance to each location
     for (const location of nearbyLocations) {
@@ -551,6 +619,10 @@ export const autocompleteSearch = async (
     if (!query || query.length < 2) {
       debugLog('[autocompleteSearch] Query too short');
       return [];
+    }
+
+    if (!GOOGLE_PLACES_API_KEY) {
+      throw new PlacesApiKeyError('No Places API key is set for this platform.');
     }
 
     // New Places API (v1) - uses POST with JSON body

@@ -32,7 +32,7 @@ import type { RootStackParamList } from '../navigation';
 export default function ReminderListScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { reminders, addReminder, toggleReminder, deleteReminder, updateReminder, locationPermission, notificationPermission } = useReminders();
+  const { reminders, addReminder, toggleReminder, deleteReminder, updateReminder, locationPermission, requestPermissions, notificationPermission } = useReminders();
   const { colors, isDark } = useTheme();
 
   // Get subscription status
@@ -62,14 +62,17 @@ export default function ReminderListScreen() {
 
   // One warning at a time, most severe first: reminders silently never firing
   // is the app's worst failure mode, so tell the user exactly what's wrong.
+  const canAskForLocation = locationPermission === 'undetermined';
   const permissionWarning =
-    locationPermission === 'denied'
-      ? 'Location access is off — reminders can’t work without it.'
-      : locationPermission === 'foreground'
-        ? 'Location is set to “While Using” — reminders only fire with “Always” access.'
-        : notificationPermission === 'denied'
-          ? 'Notifications are off — you won’t see reminders when you arrive.'
-          : null;
+    canAskForLocation && activeReminders.length > 0
+      ? 'Location access isn’t set up yet — reminders can’t work without it.'
+      : locationPermission === 'denied'
+        ? 'Location access is off — reminders can’t work without it.'
+        : locationPermission === 'foreground'
+          ? 'Location is set to “While Using” — reminders only fire with “Always” access.'
+          : notificationPermission === 'denied'
+            ? 'Notifications are off — you won’t see reminders when you arrive.'
+            : null;
 
   const openSystemSettings = () => {
     Linking.openSettings().catch(() => {
@@ -278,10 +281,10 @@ export default function ReminderListScreen() {
           <TouchableOpacity
             className="flex-row items-center gap-2 py-4 px-6 mx-6 mb-4 rounded-lg"
             style={{ backgroundColor: colors.warningLight, borderWidth: 1, borderColor: colors.warning }}
-            onPress={openSystemSettings}
+            onPress={canAskForLocation ? requestPermissions : openSystemSettings}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={`${permissionWarning} Opens system settings.`}
+            accessibilityLabel={`${permissionWarning} ${canAskForLocation ? 'Asks for access.' : 'Opens system settings.'}`}
           >
             <Ionicons name="warning-outline" size={20} color={colors.warning} />
             <View className="flex-1">
@@ -289,7 +292,7 @@ export default function ReminderListScreen() {
                 {permissionWarning}
               </Text>
               <Text className="text-xs mt-0.5" style={{ color: colors.warning }}>
-                Tap to open Settings
+                {canAskForLocation ? 'Tap to allow' : 'Tap to open Settings'}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.warning} />

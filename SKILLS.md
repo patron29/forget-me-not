@@ -3,8 +3,9 @@
 A reminder app that notifies people when they arrive at the place a reminder
 is tied to. Reminders are stored on the phone; there is no backend and no
 account. Built with Expo SDK 58, React Native, TypeScript, NativeWind,
-RevenueCat and the Google Places API. It is not in the app stores yet. Open
-questions go to the repository owner.
+RevenueCat and the Google Places API. It is not in the app stores yet. A web
+version with fewer features is at https://todo-voice-app-eight.vercel.app;
+Vercel builds it from `main`. Open questions go to the repository owner.
 
 This file is the entry point for AI coding assistants: the table of
 contents for everything needed to work in this repository. It links; the

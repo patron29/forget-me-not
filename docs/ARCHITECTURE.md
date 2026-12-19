@@ -135,7 +135,10 @@ screens and components style with NativeWind/Tailwind classes.
 
 ## Deployment target
 
-EAS Build/Submit only — no local native builds in CI, no backend to deploy.
+The phone app uses EAS Build/Submit only — no local native builds in CI, no
+backend to deploy. The web version (no geofencing or notifications) is at
+https://todo-voice-app-eight.vercel.app: Vercel builds it with `vercel.json`
+from `main`, and makes a preview for each pull request.
 
 - `eas.json` profiles: `development` (dev client, internal),
   `preview` (internal APK), `production` (app-bundle, auto-increment

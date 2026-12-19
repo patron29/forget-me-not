@@ -19,7 +19,7 @@ codebase — and [docs/SETUP.md](docs/SETUP.md) to get running locally.
 ## Checks to run before submitting
 
 ```bash
-npm test           # Jest — 8 suites, 58 tests; must be fully green
+npm test           # Jest — 10 suites, 68 tests; must be fully green
 npm run typecheck  # tsc --noEmit; must be clean
 ```
 

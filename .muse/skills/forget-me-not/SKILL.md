@@ -26,7 +26,7 @@ release checklist in [README.md](../../../README.md) lists what is still open.
   `expo-notifications`, `expo-speech`, `expo-speech-recognition`
 - RevenueCat (`react-native-purchases` 12.1.0) — **demo mode, no project/keys**
 - Google Places API (New, v1) via direct HTTPS calls
-- Jest 30 + jest-expo preset; 8 suites, 58 tests
+- Jest 30 + jest-expo preset; 10 suites, 68 tests
 - npm only; `package-lock.json` committed
 
 ## Where things live
@@ -56,7 +56,7 @@ release checklist in [README.md](../../../README.md) lists what is still open.
 npm install
 npm start                 # expo start
 npm run android | ios | web
-npm test                  # Jest — 8 suites, 58 tests, must be green
+npm test                  # Jest — 10 suites, 68 tests, must be green
 npm run test:watch
 npm run test:coverage
 npm run typecheck         # tsc --noEmit, must be clean
@@ -140,7 +140,7 @@ must be restricted in Google Cloud Console.
 
 - `ThemeContext > exposes design tokens` timed out once under full-suite
   parallel load; passes alone. Investigate a repeat, don't assume flaky.
-- No CI, no GitHub Actions workflows.
+- CI (`.github/workflows/ci.yml`) runs typecheck, tests and the web export.
 - `LocationPicker` (732 lines) and `BusinessSearch` (258) both do Places
   search for different flows — merging them is a refactor, out of scope.
 - `public/index.html` placeholder key, SettingsScreen TODOs (App Store ID,

@@ -100,13 +100,13 @@ npm run web        # Web browser (limited functionality)
 ### Tests and typecheck
 
 ```bash
-npm test           # Jest — 8 suites, 58 tests
+npm test           # Jest — 10 suites, 68 tests
 npm run typecheck  # tsc --noEmit
 ```
 
 ### Permissions Required
 
-The app requires the following permissions:
+The app asks for these when the first reminder is saved, after explaining why:
 
 - **Location (Foreground)**: To detect your current location when adding reminders
 - **Location (Background)**: To track location and send notifications when you arrive at reminder locations
@@ -142,7 +142,7 @@ forget-me-not/
 │   │   └── geofencing.ts          # Distance / throttle helpers
 │   ├── navigation.ts              # Root stack param list
 │   └── types.ts                   # Shared domain types
-├── __tests__/                     # Jest suites (8 files, 58 tests)
+├── __tests__/                     # Jest suites (10 files, 68 tests)
 ├── assets/                        # App icons and images
 ├── App.js                         # Root component (tabs + stack)
 ├── app.json                       # Expo configuration

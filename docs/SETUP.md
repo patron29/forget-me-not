@@ -101,7 +101,7 @@ time". If reminders never fire, check those permissions first (see
 ## Verify the setup
 
 ```bash
-npm test             # Jest — 8 suites, 58 tests, must be fully green
+npm test             # Jest — 10 suites, 68 tests, must be fully green
 npm run typecheck    # tsc --noEmit, must be clean
 npx expo export      # static web export into dist/ (gitignored)
 ```

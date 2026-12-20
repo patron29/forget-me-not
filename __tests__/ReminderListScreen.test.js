@@ -28,7 +28,7 @@ const mockReminders = {
   locationPermission: 'full',
   notificationPermission: 'granted',
 };
-jest.mock('../src/utils/ReminderContext', () => ({ useReminders: () => mockReminders }));
+jest.mock('../src/utils/ReminderContext', () => ({ CAN_REMIND_ON_ARRIVAL: true, useReminders: () => mockReminders }));
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }));
 let mockPicker;
 jest.mock('../src/components/LocationPicker', () => (props) => {

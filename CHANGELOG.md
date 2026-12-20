@@ -11,6 +11,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Places of earlier reminders are offered when choosing a place, also without a search.
+- Directions to a reminder's place, in the map app.
 - The agent system from agentic-scaffold 2.2.0: `SKILLS.md` as the single
   entry point for AI coding assistants, the rules, agents, prompts and
   skills under `.skills/`, the `docs/` tree, adapters for each assistant,
@@ -31,6 +33,10 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Fixed
 
+- "Use where I am now" did nothing when no address could be found, so nobody could
+  add a reminder on the website.
+- The website no longer promises reminders on arrival, which a browser cannot do,
+  and no longer asks for permissions it cannot use.
 - Questions and messages appear on the web version. Deleting, editing and the
   free-limit message did nothing in a browser before.
 - Changing the place of a reminder keeps every place that was chosen, not only

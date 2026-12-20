@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Speech from 'expo-speech';
 import { useTheme } from '../utils/ThemeContext';
 import { Card } from './ui';
 import type { IoniconName } from './ui';
 import type { Reminder } from '../types';
+import { directionsUrl } from '../utils/savedPlaces';
 
 interface ReminderItemProps {
   reminder: Reminder;
@@ -61,6 +62,12 @@ export default function ReminderItem({
     Speech.speak(`${reminder.text} at ${location.name}`, { language: 'en-US', rate: 0.9 });
   };
 
+  const openDirections = () => {
+    Linking.openURL(directionsUrl(location)).catch(() => {
+      Alert.alert('Could not open maps', location.address || location.name);
+    });
+  };
+
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -72,6 +79,10 @@ export default function ReminderItem({
       : []),
     ...(onEditPlace && !completed
       ? [{ label: 'Change place', icon: 'location-outline' as const, onPress: run(() => onEditPlace(reminder)) }]
+      : []),
+    // A chain reminder has no single place to go to.
+    ...(!completed && !location.isChain
+      ? [{ label: 'Directions', icon: 'navigate-outline' as const, onPress: openDirections }]
       : []),
     { label: 'Read aloud', icon: 'volume-medium-outline', onPress: readAloud },
     { label: 'Delete', icon: 'trash-outline', onPress: confirmDelete, danger: true },
@@ -174,12 +185,13 @@ export default function ReminderItem({
       </View>
 
       {open && (
-        <View className="flex-row" style={{ borderTopWidth: 1, borderTopColor: colors.borderLight }}>
+        <View className="flex-row flex-wrap" style={{ borderTopWidth: 1, borderTopColor: colors.borderLight }}>
           {actions.map(({ label, icon, onPress, danger }) => (
             <TouchableOpacity
               key={label}
-              className="flex-1 items-center justify-center py-3"
-              style={{ minHeight: 62, gap: 4 }}
+              className="items-center justify-center py-3"
+              // Five actions are too many for one row on a small phone.
+              style={{ minHeight: 62, gap: 4, flexGrow: 1, flexBasis: actions.length > 4 ? '30%' : 0 }}
               onPress={onPress}
               activeOpacity={0.6}
               accessibilityRole="button"

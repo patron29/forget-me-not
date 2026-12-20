@@ -44,3 +44,10 @@ yarn-error.*
 # store credentials — never commit
 google-service-account.json
 .vercel
+
+# Assistant settings that belong to one machine
+.claude/settings.local.json
+
+# Python caches left by the validator
+__pycache__/
+*.pyc

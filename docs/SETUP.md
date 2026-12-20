@@ -35,6 +35,7 @@ values in a doc, a commit, or `.env.example`):
 | Variable | What it is |
 | --- | --- |
 | `EXPO_PUBLIC_GOOGLE_PLACES_API_KEY` | Google Places API (New, v1) key |
+| `EXPO_PUBLIC_GOOGLE_PLACES_WEB_API_KEY` | Optional, website only — a second Places key restricted by web address. Without it, place search is off on the web |
 | `EXPO_PUBLIC_REVENUECAT_IOS_KEY` | RevenueCat iOS SDK key (`appl_…`) |
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` | RevenueCat Android SDK key (`goog_…`) |
 | `EXPO_PUBLIC_ANDROID_CERT_SHA1` | Optional — only if the Places key uses an Android app restriction |
@@ -92,8 +93,9 @@ npm run ios          # expo start --ios
 npm run web          # web — limited: no geofencing or notifications
 ```
 
-On first launch the app asks for location (including background/"Always"),
-notification, and microphone permissions. Background location is the core
+When the first reminder is saved the app explains why, then asks for location
+(including background/"Always") and notifications. It asks for the microphone
+when voice input is first used. Background location is the core
 feature: on iOS choose "Always Allow"; on Android grant "Allow all the
 time". If reminders never fire, check those permissions first (see
 [README.md](../README.md) "Troubleshooting").
@@ -107,7 +109,8 @@ npx expo export      # static web export into dist/ (gitignored)
 ```
 
 There is no lint script. ESLint is blocked upstream while the project
-uses TypeScript 7.0.2 — see [AGENTS.md](../AGENTS.md).
+uses TypeScript 7.0.2 — see rule CS-20 in
+[coding-standards.md](../.skills/rules/coding-standards.md).
 
 ## Troubleshooting
 

@@ -1,65 +1,84 @@
-# Testing guidelines — todo-voice-app (Forget Me Not)
+# Testing guidelines
 
-## Test placement (required)
+What a change must prove before it is submitted, and how tests are written
+here so that a green run means something.
 
-- All suites live in `__tests__/` at the repo root (8 files):
-  `ErrorBoundary`, `geofencing`, `placesService`, `ReminderItem`,
-  `SubscriptionContext`, `ThemeContext`, `ui`, `VoiceInput`
-  (each `*.test.js`). New tests go in `__tests__/` alongside them.
-- Shared helpers: `src/test-utils.tsx`. Reuse it; do not add a second
-  harness.
-- New or changed logic ships its test in the same change.
+## What every change needs
 
-## Runner setup and available mocks
+- **TG-01** — A change in behaviour ships with a test, in the same change,
+  that fails without it.
+- **TG-02** — A bug fix starts with a test that reproduces the bug. Watch it
+  fail, then fix the code, then watch it pass.
+- **TG-03** — Prove that a new test can fail. Run it against the old code,
+  or break the new code on purpose, and confirm the test notices. A test
+  that cannot fail is worse than no test.
+- **TG-04** — Never delete, skip or weaken a test to get a green run (see
+  AC-12). A skipped test carries, on the line beside it, the reason, who
+  approved it and where it is tracked.
 
-- Runner: Jest 29 via the `jest-expo` preset; config is inline in
-  `package.json` (`jest` key): `setupFilesAfterEach` is
-  `<rootDir>/jest.setup.js`, `testTimeout` 20000,
-  `transformIgnorePatterns` covers react-native/expo/navigation packages,
-  `modulePathIgnorePatterns` ignores `node_modules/` and `.expo/`.
-- `jest.setup.js` mocks: AsyncStorage (jest mock), `expo-location`
-  (granted permissions, fixed SF coordinates), plus further Expo module
-  mocks — read it before adding new mocks.
-- Testing Library: `@testing-library/react-native` + `react-test-renderer`.
-- Coverage: `npm run test:coverage` (`jest --coverage`). No
-  collectCoverage/exclusion overrides exist in the config, so coverage
-  spans the default Jest collection set.
-- Commands: `npm test` (full suite), `npm run test:watch` (watch mode),
-  `npm run test:coverage` (coverage). All from `package.json`.
+## What to test
 
-## What to cover per area
+- **TG-05** — Test behaviour through the interface callers use. Do not
+  assert on private functions, internal call order or log lines.
+- **TG-06** — Cover the ways it goes wrong, not only the way it goes right:
+  invalid input, missing permission, not found, conflict, timeout, partial
+  failure, and the same request arriving twice.
+- **TG-07** — Test the edges of every range: empty, one, the maximum, one
+  past the maximum; the first and last day; zero and negative amounts.
+- **TG-08** — A change to anything that moves money, deletes data or grants
+  access needs a test for the failure in the middle: what state is left when
+  step two of three fails?
 
-- Pure helpers (`src/utils/geofencing.ts`): Haversine edge cases
-  (NaN/zero/antipodal), `isWithinRadius` boundaries, `canTrigger`
-  throttle windows, `parseStoredReminders` malformed input.
-- Services (`src/services/placesService.ts`): autocomplete/text-search
-  parsing, chain proximity, `POPULAR_CHAINS` fallback without a key.
-  Never hit the real Places API from tests.
-- Contexts: `ReminderContext` serialize/reconcile/stop-when-empty/load-
-  failure/persistence-block paths; `refreshFromStorage` merge and
-  `checkProximity` throttle-then-chain ordering are the riskiest paths.
-- Components/screens: rendered output, key interactions, permission-
-  denied states, demo-mode paywall without RevenueCat keys.
+## How to write them
 
-## Baseline
+- **TG-09** — Tests are deterministic. No real network, no real clock, no
+  randomness without a seed, no dependence on the order tests run in or on
+  what another test left behind.
+- **TG-10** — Replace only what you do not own: the network, time, payment
+  and email providers. Prefer a small fake that behaves like the real thing
+  over a mock that records calls. Whatever a fake returns must match what
+  the real service returns, including its error shape.
+- **TG-11** — Name a test for the behaviour and the condition: "declines the
+  booking when the card hold has lapsed", not "test capture 3".
+- **TG-12** — One reason to fail per test. Arrange, act, assert, in that
+  order, with the assertion on the outcome that matters.
+- **TG-13** — Test data is invented. Never real customer data, never a real
+  credential, never production identifiers.
 
-- Baseline (verified Dec 12, 2026 by inspection, not by running):
-  **8 suites in `__tests__/`; last full-run result TODO(owner).**
-  Run the full gate before submitting: `npm test` and
-  `npm run typecheck` — both must pass.
-- Keep the baseline green — do not delete or skip tests to make a suite
-  pass.
+## Kinds of tests
 
-## Integration tests
+- **TG-14** — A unit test exercises one module with its neighbours faked.
+  An integration test runs real modules together across a whole flow.
+  Critical flows have at least one integration test, because unit tests with
+  canned answers cannot see how modules disagree.
+- **TG-15** — Extend the existing test harness. Do not add a second
+  framework, runner or style of fake without a decision record.
 
-- There is no separate integration/e2e harness. Flow-level coverage
-  (reminder create → geofence → trigger → complete) lives as Jest suites
-  in `__tests__/` and runs with `npm test`. Extend that harness; do not
-  add a second one. Device-level verification follows
-  `QA_TESTING_REPORT.md` manually.
+## Running and reporting
 
-## Skipped-test policy
+- **TG-16** — Run the whole suite before submitting, not only the tests you
+  touched.
+- **TG-17** — Report the real numbers: how many ran, passed, failed and were
+  skipped. A failure that predates your change is named, not hidden (see
+  AC-13).
+- **TG-18** — Coverage is a floor, not a goal. Do not write tests that
+  execute code without asserting anything in order to raise a number.
 
-- Skips are exceptional: each needs an owner-confirmed reason recorded
-  next to it. No intentional skips are currently recorded —
-  TODO(owner) to confirm.
+## This project's test setup
+
+- **TG-19** — Jest with the `jest-expo` preset, configured in `package.json`.
+  Suites are in `__tests__/`, named `*.test.js`. Render components with
+  `renderWithProviders` from `src/test-utils.tsx`.
+- **TG-20** — `jest.setup.js` replaces storage, location, notifications,
+  speech and RevenueCat with fakes. Extend those. It also silences
+  `console.warn` and `console.error`, so a test that expects a logged error
+  has to look for it.
+- **TG-21** — Never call Google: each request is paid. Replace `fetch` and use
+  an invented key, as `__tests__/chainCache.test.js` does. A change to lookups
+  needs a test that counts the requests.
+- **TG-22** — The test "exposes design tokens" in
+  `__tests__/ThemeContext.test.js` timed out once in a full run. Look into a
+  second failure; do not assume it is flaky.
+- **TG-23** — There is no test on a device. Say in the pull request how a
+  change to location, notifications or permissions was tried, and on what.
+  The app does not run fully in Expo Go; see `docs/SETUP.md`.

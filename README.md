@@ -104,6 +104,9 @@ npm test           # Jest — 10 suites, 68 tests
 npm run typecheck  # tsc --noEmit
 ```
 
+AI coding assistants start at [SKILLS.md](SKILLS.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) lists every check a change must pass.
+
 ### Permissions Required
 
 The app asks for these when the first reminder is saved, after explaining why:

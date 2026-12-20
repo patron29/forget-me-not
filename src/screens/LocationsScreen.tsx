@@ -1,159 +1,73 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-} from 'react-native';
+import { View, Text, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useReminders } from '../utils/ReminderContext';
 import { useTheme } from '../utils/ThemeContext';
 import ReminderItem from '../components/ReminderItem';
-import { EmptyState } from '../components/ui';
+import { column, EmptyState, ScreenHeader } from '../components/ui';
 import type { Reminder, LocationData } from '../types';
 
-interface LocationGroup {
-  locationName: string;
+interface PlaceGroup {
   location: LocationData;
   reminders: Reminder[];
-  activeCount: number;
-  completedCount: number;
 }
+
+// Places with something still to do, by name. Finished reminders are under Done.
+const groupByPlace = (reminders: Reminder[]): PlaceGroup[] => {
+  const groups = new Map<string, PlaceGroup>();
+  reminders
+    .filter((r) => !r.completed)
+    .forEach((reminder) => {
+      const group = groups.get(reminder.location.name);
+      if (group) group.reminders.push(reminder);
+      else groups.set(reminder.location.name, { location: reminder.location, reminders: [reminder] });
+    });
+  return [...groups.values()].sort((a, b) => a.location.name.localeCompare(b.location.name));
+};
 
 export default function LocationsScreen() {
   const { reminders, toggleReminder, deleteReminder } = useReminders();
-  const { colors, elevation } = useTheme();
-
-  const getLocationGroups = (): LocationGroup[] => {
-    const locationMap = new Map<string, LocationGroup>();
-
-    reminders.forEach((reminder: Reminder) => {
-      const locationName = reminder.location.name;
-      if (!locationMap.has(locationName)) {
-        locationMap.set(locationName, {
-          locationName,
-          location: reminder.location,
-          reminders: [],
-          activeCount: 0,
-          completedCount: 0,
-        });
-      }
-
-      const group = locationMap.get(locationName)!;
-      group.reminders.push(reminder);
-
-      if (reminder.completed) {
-        group.completedCount++;
-      } else {
-        group.activeCount++;
-      }
-    });
-
-    return Array.from(locationMap.values()).sort((a, b) =>
-      b.activeCount - a.activeCount || a.locationName.localeCompare(b.locationName)
-    );
-  };
-
-  const locationGroups = getLocationGroups();
-
-  const LocationHeader = ({
-    location,
-    activeCount,
-    completedCount,
-  }: {
-    location: LocationData;
-    activeCount: number;
-    completedCount: number;
-  }) => (
-    <View
-      className="flex-row items-center justify-between p-4 rounded-xl mb-3"
-      style={{ backgroundColor: colors.surface, ...elevation.sm }}
-    >
-      <View className="flex-row items-center flex-1 gap-3">
-        <View
-          className="w-12 h-12 rounded-full justify-center items-center"
-          style={{ backgroundColor: colors.pastelBlue }}
-        >
-          <Ionicons name="location" size={24} color={colors.primary} />
-        </View>
-        <View className="flex-1">
-          <Text className="text-lg font-bold mb-0.5" style={{ color: colors.text }}>{location.name}</Text>
-          {location.address && (
-            <Text className="text-sm" style={{ color: colors.textSecondary }} numberOfLines={1}>
-              {location.address}
-            </Text>
-          )}
-        </View>
-      </View>
-      <View className="flex-row gap-2">
-        {activeCount > 0 && (
-          <View
-            className="rounded-xl min-w-[28px] h-7 justify-center items-center px-2"
-            style={{ backgroundColor: colors.primary }}
-          >
-            <Text className="text-white text-sm font-bold">{activeCount}</Text>
-          </View>
-        )}
-        {completedCount > 0 && (
-          <View
-            className="rounded-xl min-w-[28px] h-7 justify-center items-center px-2"
-            style={{ backgroundColor: colors.pastelGreen }}
-          >
-            <Text className="text-sm font-bold" style={{ color: colors.success }}>{completedCount}</Text>
-          </View>
-        )}
-      </View>
-    </View>
-  );
-
-  const renderLocationGroup = ({ item }: { item: LocationGroup }) => (
-    <View className="mb-6">
-      <LocationHeader
-        location={item.location}
-        activeCount={item.activeCount}
-        completedCount={item.completedCount}
-      />
-      {item.reminders.map((reminder) => (
-        <ReminderItem
-          key={reminder.id}
-          reminder={reminder}
-          onToggle={() => toggleReminder(reminder.id)}
-          onDelete={() => deleteReminder(reminder.id)}
-        />
-      ))}
-    </View>
-  );
+  const { colors, typography } = useTheme();
+  const groups = groupByPlace(reminders);
 
   return (
-    <View className="flex-1" style={{ backgroundColor: colors.surfaceGray }}>
-      {locationGroups.length > 0 && (
-        <View
-          className="flex-row py-4 px-5 border-b justify-around"
-          style={{ backgroundColor: colors.surface, borderBottomColor: colors.border }}
-        >
-          <View className="flex-row items-center gap-2">
-            <Ionicons name="location-outline" size={20} color={colors.primary} />
-            <Text className="text-base font-semibold" style={{ color: colors.text }}>
-              {locationGroups.length} {locationGroups.length === 1 ? 'Location' : 'Locations'}
-            </Text>
-          </View>
-          <View className="flex-row items-center gap-2">
-            <Ionicons name="notifications-outline" size={20} color={colors.success} />
-            <Text className="text-base font-semibold" style={{ color: colors.text }}>{reminders.length} Total</Text>
-          </View>
-        </View>
-      )}
-
+    <View className="flex-1" style={{ backgroundColor: colors.background }}>
+      <ScreenHeader title="Places" />
       <FlatList
-        data={locationGroups}
-        renderItem={renderLocationGroup}
-        keyExtractor={(item) => item.locationName}
-        contentContainerStyle={{ padding: 16, flexGrow: 1 }}
+        data={groups}
+        renderItem={({ item: { location, reminders: here } }) => (
+          <View className="mb-6">
+            <View className="flex-row items-center mb-3" style={{ gap: 12 }}>
+              <View
+                className="w-11 h-11 items-center justify-center"
+                style={{ backgroundColor: colors.sky, borderRadius: 22 }}
+              >
+                <Ionicons name={location.isChain ? 'business' : 'location'} size={21} color={colors.onSky} />
+              </View>
+              <View className="flex-1">
+                <Text style={[typography.heading, { color: colors.text }]} accessibilityRole="header">
+                  {location.name}
+                </Text>
+                <Text style={{ fontSize: 14, color: colors.textSecondary }} numberOfLines={1}>
+                  {location.address}
+                </Text>
+              </View>
+            </View>
+            {here.map((reminder) => (
+              <ReminderItem
+                key={reminder.id}
+                reminder={reminder}
+                onToggle={() => toggleReminder(reminder.id)}
+                onDelete={() => deleteReminder(reminder.id)}
+                hidePlace
+              />
+            ))}
+          </View>
+        )}
+        keyExtractor={(item) => item.location.name}
+        contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 24, flexGrow: 1 }]}
         ListEmptyComponent={
-          <EmptyState
-            icon="map-outline"
-            title="No locations yet"
-            message="Add reminders to see them grouped by location"
-          />
+          <EmptyState title="No places yet" message="Every place with a reminder shows up here, with what to do there." />
         }
       />
     </View>

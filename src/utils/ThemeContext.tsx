@@ -11,118 +11,82 @@ import type { ThemeMode } from '../types';
 
 const THEME_STORAGE_KEY = 'app-theme-preference';
 
-// Light theme colors
+// Both palettes come from the app icon: ink navy, the teal pin, petal blue and
+// the yellow centre. A colour named onX is for text and icons on top of X.
 const lightColors = {
-  // Primary colors
-  primary: '#4A7BFF',
-  primaryLight: '#E0EFFF',
-  accent: '#4A7BFF',
-  accentLight: 'rgba(74, 123, 255, 0.1)',
+  // Teal pin: buttons, links, the selected tab
+  primary: '#00696F',
+  onPrimary: '#FFFFFF',
+  primaryLight: '#D5EFF0',
 
-  // Status colors
-  success: '#3FAD6E',
-  successLight: '#D4F1E8',
-  warning: '#F59E0B',
-  warningLight: '#FEF3C7',
-  danger: '#EF4444',
-  dangerLight: '#FEE2E2',
+  // Petal blue: where a reminder belongs
+  sky: '#D3EDFD',
+  onSky: '#0B3A55',
 
-  // Pastel colors
-  pastelPurple: '#E8E4FF',
-  pastelGreen: '#D4F1E8',
-  pastelPeach: '#FFE8D6',
-  pastelGray: '#F0F1F5',
-  pastelBlue: '#E0EFFF',
-  pastelPink: '#FFE4E9',
+  // Status
+  success: '#1E7B4B',
+  warning: '#FFE9A3',
+  onWarning: '#4A3800',
+  danger: '#B93227',
+  onDanger: '#FFFFFF',
+  dangerLight: '#FCE6E3',
 
   // Backgrounds
-  background: '#FFFFFF',
+  background: '#F3F8FB',
   surface: '#FFFFFF',
-  surfaceGray: '#F5F5F7',
-  card: '#FFFFFF',
+  surfaceGray: '#E7EFF4',
+  overlay: 'rgba(8, 24, 40, 0.55)',
 
   // Text
-  text: '#1A1A1A',
-  textSecondary: '#6B7280',
-  textMuted: '#9CA3AF',
-  textLight: '#D1D5DB',
+  text: '#0A1B2A',
+  textSecondary: '#4C6072',
+  textMuted: '#5F7284',
 
-  // Borders
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
+  // Lines
+  border: '#D3DEE6',
+  borderLight: '#E3EBF0',
 
-  // Overlays
-  overlay: 'rgba(0, 0, 0, 0.5)',
-  modalBackground: 'rgba(0, 0, 0, 0.4)',
-
-  // Tab bar
-  tabBar: '#FFFFFF',
-  tabBarBorder: '#E5E7EB',
-
-  // Input
-  inputBackground: '#F5F5F7',
-  inputBorder: '#E5E7EB',
-
-  // Premium
-  premiumGold: '#FFD700',
-  premiumBackground: '#FFF8E6',
+  // Premium: the yellow of the flower
+  premium: '#FFE27A',
+  onPremium: '#3B2D00',
 };
 
-// Dark theme colors
 const darkColors = {
-  // Primary colors
-  primary: '#6B93FF',
-  primaryLight: '#1E3A5F',
-  accent: '#6B93FF',
-  accentLight: 'rgba(107, 147, 255, 0.15)',
+  // Teal pin: buttons, links, the selected tab
+  primary: '#4CCBD2',
+  onPrimary: '#04252A',
+  primaryLight: '#123C46',
 
-  // Status colors
-  success: '#4ADE80',
-  successLight: '#1A3D2E',
-  warning: '#FBBF24',
-  warningLight: '#3D3415',
-  danger: '#F87171',
-  dangerLight: '#3D1A1A',
+  // Petal blue: where a reminder belongs
+  sky: '#16405C',
+  onSky: '#BFE5FD',
 
-  // Pastel colors (darker versions)
-  pastelPurple: '#2D2A4A',
-  pastelGreen: '#1A3D2E',
-  pastelPeach: '#3D2A1A',
-  pastelGray: '#2A2A2E',
-  pastelBlue: '#1E3A5F',
-  pastelPink: '#3D1A2A',
+  // Status
+  success: '#6BD39A',
+  warning: '#4A3D12',
+  onWarning: '#FFE9A3',
+  danger: '#FF8B80',
+  onDanger: '#3A0A06',
+  dangerLight: '#4A1F1E',
 
   // Backgrounds
-  background: '#0F0F0F',
-  surface: '#1A1A1A',
-  surfaceGray: '#242424',
-  card: '#1A1A1A',
+  background: '#081828',
+  surface: '#102538',
+  surfaceGray: '#1A3349',
+  overlay: 'rgba(0, 0, 0, 0.65)',
 
   // Text
-  text: '#F5F5F5',
-  textSecondary: '#A1A1AA',
-  textMuted: '#71717A',
-  textLight: '#52525B',
+  text: '#EEF5FA',
+  textSecondary: '#A9BDCC',
+  textMuted: '#8FA5B6',
 
-  // Borders
-  border: '#2A2A2E',
-  borderLight: '#3A3A3E',
+  // Lines
+  border: '#25405A',
+  borderLight: '#1C344A',
 
-  // Overlays
-  overlay: 'rgba(0, 0, 0, 0.7)',
-  modalBackground: 'rgba(0, 0, 0, 0.6)',
-
-  // Tab bar
-  tabBar: '#1A1A1A',
-  tabBarBorder: '#2A2A2E',
-
-  // Input
-  inputBackground: '#242424',
-  inputBorder: '#2A2A2E',
-
-  // Premium
-  premiumGold: '#FFD700',
-  premiumBackground: '#3D3415',
+  // Premium: the yellow of the flower
+  premium: '#FFE27A',
+  onPremium: '#3B2D00',
 };
 
 // ---------------------------------------------------------------------------
@@ -149,12 +113,11 @@ export const radius = {
 };
 
 export const typography = {
-  display: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
+  display: { fontSize: 30, fontWeight: '800', letterSpacing: -0.6 },
   title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
   heading: { fontSize: 18, fontWeight: '600', letterSpacing: -0.2 },
-  body: { fontSize: 15, fontWeight: '500' },
-  caption: { fontSize: 13, fontWeight: '500' },
-  overline: { fontSize: 11, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase' },
+  body: { fontSize: 16, fontWeight: '400' },
+  caption: { fontSize: 14, fontWeight: '400' },
 } as const;
 
 /** Every theme exposes the same colour keys; lightColors is the canonical shape. */

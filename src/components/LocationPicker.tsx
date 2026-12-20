@@ -14,16 +14,20 @@ import {
 import type { TextStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { autocompleteSearch, PlacesApiKeyError } from '../services/placesService';
 import type { PlaceResult } from '../services/placesService';
 import { useSubscription } from '../utils/SubscriptionContext';
 import { useTheme } from '../utils/ThemeContext';
-import { ProBadge, LockBadge } from './PremiumBadge';
+import { ProBadge } from './PremiumBadge';
+import { Button, column } from './ui';
 import type { LocationData } from '../types';
 
 interface LocationPickerProps {
   visible: boolean;
+  /** What the place is for, shown under the title. */
+  reminderText?: string;
   onClose: () => void;
   onLocationSelect: (location: LocationData) => void;
 }
@@ -37,9 +41,10 @@ interface SelectedLocation {
   longitude: number;
 }
 
-export default function LocationPicker({ visible, onClose, onLocationSelect }: LocationPickerProps) {
+export default function LocationPicker({ visible, reminderText, onClose, onLocationSelect }: LocationPickerProps) {
   const navigation = useNavigation<any>();
-  const { colors, isDark } = useTheme();
+  const { colors, typography } = useTheme();
+  const insets = useSafeAreaInsets();
 
   // Get subscription status
   let subscriptionContext: ReturnType<typeof useSubscription> | null = null;
@@ -168,12 +173,12 @@ export default function LocationPicker({ visible, onClose, onLocationSelect }: L
     // Check if free user is trying to add multiple locations
     if (!isPremium && locations.length >= 1) {
       Alert.alert(
-        'Premium Feature',
-        'Free accounts can only add one location per reminder. Upgrade to Premium for multiple locations!',
+        'One place per reminder',
+        'Remove the place you chose to pick another, or see Premium for several places.',
         [
-          { text: 'Maybe Later', style: 'cancel' },
+          { text: 'Not now', style: 'cancel' },
           {
-            text: 'Upgrade',
+            text: 'See Premium',
             onPress: () => {
               handleClose();
               setTimeout(() => {
@@ -225,12 +230,12 @@ export default function LocationPicker({ visible, onClose, onLocationSelect }: L
     // Check if free user is trying to add multiple locations
     if (!isPremium && locations.length >= 1) {
       Alert.alert(
-        'Premium Feature',
-        'Free accounts can only add one location per reminder. Upgrade to Premium for multiple locations!',
+        'One place per reminder',
+        'Remove the place you chose to pick another, or see Premium for several places.',
         [
-          { text: 'Maybe Later', style: 'cancel' },
+          { text: 'Not now', style: 'cancel' },
           {
-            text: 'Upgrade',
+            text: 'See Premium',
             onPress: () => {
               handleClose();
               setTimeout(() => {
@@ -323,7 +328,6 @@ export default function LocationPicker({ visible, onClose, onLocationSelect }: L
 
       if (!locationCancelledRef.current && isMountedRef.current) {
         setLoading(false);
-        Alert.alert('Success', 'Location added!');
       }
     } catch (error) {
       console.error('Error getting current location:', error);
@@ -335,10 +339,7 @@ export default function LocationPicker({ visible, onClose, onLocationSelect }: L
   };
 
   const handleSave = () => {
-    if (!locationName.trim()) {
-      Alert.alert('Error', 'Please enter a location name');
-      return;
-    }
+    if (isDisabled) return;
 
     if (isChainMode) {
       // Chain mode has no fixed coordinates — it triggers at ANY location of
@@ -350,11 +351,6 @@ export default function LocationPicker({ visible, onClose, onLocationSelect }: L
         radius: FIXED_RADIUS,
       } as LocationData);
     } else {
-      if (locations.length === 0) {
-        Alert.alert('Error', 'Please select at least one location');
-        return;
-      }
-
       onLocationSelect({
         name: locationName.trim(),
         isChain: false,
@@ -388,343 +384,226 @@ export default function LocationPicker({ visible, onClose, onLocationSelect }: L
 
   const isDisabled = !locationName.trim() || (!isChainMode && locations.length === 0);
 
-  return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent={true}
-      onRequestClose={handleClose}
+  const handleChainToggle = () => {
+    if (!isPremium) {
+      onClose();
+      setTimeout(() => navigation.navigate('Paywall'), 300);
+      return;
+    }
+    if (!isChainMode) {
+      setLocationName('');
+      setAddressSearchQuery('');
+      setAddressSearchResults([]);
+    }
+    setIsChainMode(!isChainMode);
+  };
+
+  // outlineColor is the focus ring in a browser; phones ignore it.
+  const fieldStyle = {
+    minHeight: 50,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceGray,
+    color: colors.text,
+    outlineColor: colors.primary,
+  } as unknown as TextStyle;
+
+  const labelStyle: TextStyle = { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: 8 };
+
+  // The place or business that was picked, with a button to take it out again
+  const picked = (key: string, title: string, detail: string, onRemove: () => void) => (
+    <View
+      key={key}
+      className="flex-row items-center pl-4 py-2 mb-2"
+      style={{ gap: 12, borderRadius: 16, backgroundColor: colors.sky }}
     >
+      <Ionicons name={isChainMode ? 'business' : 'location'} size={22} color={colors.onSky} />
+      <View className="flex-1">
+        <Text style={{ fontSize: 16, fontWeight: '600', color: colors.onSky }} numberOfLines={1}>{title}</Text>
+        <Text style={{ fontSize: 14, color: colors.onSky }} numberOfLines={1}>{detail}</Text>
+      </View>
+      <TouchableOpacity
+        className="w-11 h-11 items-center justify-center"
+        onPress={onRemove}
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${title}`}
+      >
+        <Ionicons name="close" size={22} color={colors.onSky} />
+      </TouchableOpacity>
+    </View>
+  );
+
+  const hasSearch = addressSearchQuery.length >= 3;
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
       <KeyboardAvoidingView
         className="flex-1 justify-end"
-        style={{ backgroundColor: colors.modalBackground }}
+        style={{ backgroundColor: colors.overlay }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View className="rounded-t-3xl pt-6 px-6 max-h-[90%]" style={{ backgroundColor: colors.surface }}>
-          <View className="flex-row justify-between items-center mb-6">
-            <Text className="text-2xl font-bold tracking-tight" style={{ color: colors.text }}>
-              Select Location
-            </Text>
-            <TouchableOpacity onPress={handleClose} className="p-1">
-              <Ionicons name="close" size={28} color={colors.text} />
+        <View
+          className="pt-5 max-h-[92%]"
+          style={[column, { backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 }]}
+        >
+          <View className="flex-row items-start pl-5 pr-3 pb-4">
+            <View className="flex-1">
+              <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>Where?</Text>
+              {reminderText ? (
+                <Text style={{ fontSize: 16, color: colors.textSecondary, marginTop: 2 }} numberOfLines={1}>
+                  {reminderText}
+                </Text>
+              ) : null}
+            </View>
+            <TouchableOpacity
+              className="w-11 h-11 items-center justify-center"
+              onPress={handleClose}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
+              <Ionicons name="close" size={26} color={colors.text} />
             </TouchableOpacity>
           </View>
 
           <ScrollView
-            showsVerticalScrollIndicator={false}
+            style={{ flexShrink: 1 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }}
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
           >
-            {/* Chain Mode Toggle */}
-            <TouchableOpacity
-              className="flex-row items-center justify-between p-4 rounded-lg mb-4"
-              style={{
-                backgroundColor: colors.surfaceGray,
-                borderWidth: 1,
-                borderColor: colors.border,
-                opacity: !isPremium ? 0.8 : 1,
-              }}
-              onPress={() => {
-                if (!isPremium) {
-                  onClose();
-                  setTimeout(() => {
-                    navigation.navigate('Paywall');
-                  }, 300);
-                  return;
-                }
-                const newChainMode = !isChainMode;
-                setIsChainMode(newChainMode);
-                if (newChainMode) {
+            {isChainMode
+              ? locationName !== '' &&
+                picked('chain', locationName, 'Any branch', () => {
                   setLocationName('');
                   setAddressSearchQuery('');
-                  setAddressSearchResults([]);
-                }
-              }}
-              activeOpacity={0.7}
-            >
-              <View className="flex-row items-center gap-4 flex-1">
-                <View
-                  className="w-6 h-6 rounded-md border-2 justify-center items-center"
-                  style={{
-                    backgroundColor: isChainMode ? colors.primary : colors.surface,
-                    borderColor: isChainMode ? colors.primary : colors.border,
-                  }}
-                >
-                  {isChainMode && (
-                    <Ionicons name="checkmark" size={18} color={isDark ? colors.background : '#1A1A1A'} />
-                  )}
-                </View>
-                <View>
-                  <View className="flex-row items-center gap-2 mb-0.5">
-                    <Text className="text-base font-semibold" style={{ color: colors.text }}>
-                      Chain/Franchise Mode
-                    </Text>
-                    {!isPremium && <ProBadge small />}
-                  </View>
-                  <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                    {!isPremium ? 'Upgrade to use this feature' : 'Remind me at any location of this business'}
-                  </Text>
-                </View>
-              </View>
-              {!isPremium ? (
-                <LockBadge size={16} />
-              ) : (
-                <Ionicons
-                  name={isChainMode ? "business" : "business-outline"}
-                  size={24}
-                  color={isChainMode ? colors.primary : colors.textMuted}
-                />
-              )}
-            </TouchableOpacity>
-
-            {/* Location Name - Only show in non-chain mode */}
-            {!isChainMode && (
-              <>
-                <Text className="text-base font-semibold mb-2 mt-4" style={{ color: colors.text }}>
-                  Location Name *
-                </Text>
-                <TextInput
-                  className="p-4 text-base"
-                  // outlineStyle is a web-only prop (removes the focus ring on
-                  // react-native-web); cast past RN's native TextStyle type.
-                  style={{
-                    backgroundColor: colors.surfaceGray,
-                    color: colors.text,
-                    borderWidth: 2,
-                    borderColor: colors.border,
-                    borderRadius: 8,
-                    outlineStyle: 'none',
-                  } as unknown as TextStyle}
-                  placeholder="e.g., Grocery Store, Gym, Office"
-                  placeholderTextColor={colors.textMuted}
-                  value={locationName}
-                  onChangeText={setLocationName}
-                />
-              </>
-            )}
-
-            {/* Address/Business Search */}
-            <Text className="text-base font-semibold mb-2 mt-4" style={{ color: colors.text }}>
-              {isChainMode ? 'Search for Business *' : 'Address/Location'}
-            </Text>
+                })
+              : locations.map((loc) => picked(loc.id, loc.name, loc.address, () => handleRemoveLocation(loc.id)))}
 
             <TextInput
-              className="p-4 text-base"
-              // outlineStyle is a web-only prop (removes the focus ring on
-              // react-native-web); cast past RN's native TextStyle type.
-              style={{
-                backgroundColor: colors.surfaceGray,
-                color: colors.text,
-                borderWidth: 2,
-                borderColor: colors.border,
-                borderRadius: 8,
-                outlineStyle: 'none',
-              } as unknown as TextStyle}
-              placeholder={isChainMode ? "Search for a business (e.g., pharmacy, gym)" : "Search for an address or place"}
+              style={fieldStyle}
+              placeholder={isChainMode ? 'Search for a business' : 'Search for a place or address'}
+              accessibilityLabel={isChainMode ? 'Search for a business' : 'Search for a place or address'}
               placeholderTextColor={colors.textMuted}
               value={addressSearchQuery}
               onChangeText={setAddressSearchQuery}
               returnKeyType="search"
+              autoCorrect={false}
             />
 
-            {/* Search Status Messages */}
-            {searchingAddresses && (
-              <View className="flex-row items-center justify-center p-4 gap-2">
+            {searchingAddresses ? (
+              <View className="flex-row items-center py-4" style={{ gap: 10 }}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text className="text-sm" style={{ color: colors.textSecondary }}>Searching...</Text>
+                <Text style={{ fontSize: 15, color: colors.textSecondary }}>Searching…</Text>
               </View>
-            )}
+            ) : searchError ? (
+              <Text style={{ fontSize: 15, lineHeight: 21, color: colors.danger, paddingVertical: 14 }}>
+                Place search isn’t working right now. Please try again later.
+              </Text>
+            ) : hasSearch && addressSearchResults.length === 0 ? (
+              <Text style={{ fontSize: 15, color: colors.textSecondary, paddingVertical: 14 }}>
+                Nothing found. Try another name or a street.
+              </Text>
+            ) : null}
 
-            {!searchingAddresses && searchError && (
-              <View
-                className="flex-row items-center justify-center p-4 gap-2 rounded-lg mt-2"
-                style={{ backgroundColor: colors.warningLight }}
+            {addressSearchResults.map((place, index) => (
+              <TouchableOpacity
+                key={index}
+                className="flex-row items-center py-3"
+                style={{ minHeight: 60, gap: 14, borderBottomWidth: 1, borderBottomColor: colors.borderLight }}
+                onPress={() => handleSelectAddress(place)}
+                activeOpacity={0.6}
+                accessibilityRole="button"
               >
-                <Ionicons name="warning-outline" size={20} color={colors.warning} />
-                <Text className="text-sm flex-1" style={{ color: colors.warning }}>
-                  Location search is unavailable right now. Please try again later.
+                <Ionicons name="location-outline" size={22} color={colors.primary} />
+                <View className="flex-1">
+                  <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{place.name}</Text>
+                  <Text style={{ fontSize: 14, color: colors.textSecondary }} numberOfLines={1}>{place.address}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+
+            {!isChainMode && !addressSearchQuery && (
+              <TouchableOpacity
+                className="flex-row items-center"
+                style={{ minHeight: 54, gap: 12 }}
+                onPress={loading ? handleCancelLocation : getCurrentLocation}
+                activeOpacity={0.6}
+                accessibilityRole="button"
+              >
+                {loading ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <Ionicons name="navigate" size={20} color={colors.primary} />
+                )}
+                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.primary }}>
+                  {loading ? 'Finding you… Cancel' : 'Use where I am now'}
                 </Text>
+              </TouchableOpacity>
+            )}
+
+            {!isChainMode && locations.length > 0 && !addressSearchQuery && (
+              <View className="mt-2 mb-3">
+                <Text style={labelStyle}>Name it</Text>
+                <TextInput
+                  style={fieldStyle}
+                  placeholder="For example: Grocery store"
+                  accessibilityLabel="Name for this place"
+                  placeholderTextColor={colors.textMuted}
+                  value={locationName}
+                  onChangeText={setLocationName}
+                />
+                {isPremium && (
+                  <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginTop: 8 }}>
+                    Search again to add more places. You are reminded at whichever one you reach first.
+                  </Text>
+                )}
               </View>
             )}
 
-            {!searchingAddresses && !searchError && addressSearchQuery.length >= 3 && addressSearchResults.length === 0 && (
-              <View
-                className="flex-row items-center justify-center p-4 gap-2 rounded-lg mt-2"
-                style={{ backgroundColor: colors.surfaceGray }}
+            {!addressSearchQuery && (
+              <TouchableOpacity
+                className="flex-row items-center py-3"
+                style={{ gap: 14, borderTopWidth: 1, borderTopColor: colors.borderLight }}
+                onPress={handleChainToggle}
+                activeOpacity={0.6}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: isChainMode }}
+                accessibilityLabel={isPremium ? 'Chain mode' : 'Chain mode, needs Premium'}
               >
-                <Ionicons name="search-outline" size={20} color={colors.textMuted} />
-                <Text className="text-sm" style={{ color: colors.textMuted }}>No results found. Try a different search.</Text>
-              </View>
-            )}
-
-            {/* Search Results - Inline below the input */}
-            {addressSearchResults.length > 0 && (
-              <View
-                className="rounded-lg mt-2 max-h-64 overflow-hidden"
-                style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}
-              >
-                {addressSearchResults.map((place, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    className="flex-row items-center p-4 gap-2"
-                    style={{ borderBottomWidth: 1, borderBottomColor: colors.borderLight }}
-                    onPress={() => handleSelectAddress(place)}
-                    activeOpacity={0.7}
-                  >
-                    <Ionicons name="location" size={20} color={colors.primary} />
-                    <View className="flex-1">
-                      <Text className="text-base font-semibold mb-0.5" style={{ color: colors.text }}>
-                        {place.name}
-                      </Text>
-                      <Text className="text-sm" style={{ color: colors.textSecondary }} numberOfLines={1}>
-                        {place.address}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-
-            {/* Selected Business Display for Chain Mode */}
-            {isChainMode && locationName && (
-              <View className="mt-2">
-                <View
-                  className="flex-row items-center p-4 rounded-lg gap-2"
-                  style={{ backgroundColor: colors.successLight, borderWidth: 1, borderColor: colors.success }}
-                >
-                  <Ionicons name="business" size={20} color={colors.success} />
-                  <Text className="flex-1 text-sm font-medium" style={{ color: colors.success }}>
-                    Will notify at any "{locationName}" location
+                <View className="flex-1">
+                  <View className="flex-row items-center" style={{ gap: 8 }}>
+                    <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>Chain mode</Text>
+                    {!isPremium && <ProBadge />}
+                  </View>
+                  <Text style={{ fontSize: 14, color: colors.textSecondary, marginTop: 2 }}>
+                    Remind me at any branch of a business
                   </Text>
                 </View>
-                <TouchableOpacity
-                  className="flex-row items-center justify-center gap-1 py-2"
-                  onPress={() => {
-                    setLocationName('');
-                    setAddressSearchQuery('');
+                <View
+                  style={{
+                    width: 50,
+                    height: 30,
+                    borderRadius: 15,
+                    padding: 3,
+                    alignItems: isChainMode ? 'flex-end' : 'flex-start',
+                    backgroundColor: isChainMode ? colors.primary : colors.textMuted,
+                    opacity: isPremium ? 1 : 0.5,
                   }}
                 >
-                  <Ionicons name="close-circle" size={20} color={colors.textMuted} />
-                  <Text className="text-sm font-medium" style={{ color: colors.textMuted }}>Change</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Selected Locations List - Only for specific location mode */}
-            {!isChainMode && locations.length > 0 && !addressSearchQuery && (
-              <View
-                className="mt-4 rounded-lg p-4"
-                style={{ backgroundColor: colors.surfaceGray, borderWidth: 1, borderColor: colors.border }}
-              >
-                <View className="flex-row items-center justify-between mb-2">
-                  <Text className="text-sm font-semibold" style={{ color: colors.text }}>
-                    Selected Locations ({locations.length})
-                  </Text>
-                  {!isPremium && locations.length === 1 && (
-                    <View className="flex-row items-center gap-1">
-                      <ProBadge small />
-                      <Text className="text-xs" style={{ color: colors.textMuted }}>for multiple</Text>
-                    </View>
-                  )}
+                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.surface }} />
                 </View>
-                {locations.map((loc, index) => (
-                  <View
-                    key={loc.id}
-                    className="flex-row items-center justify-between rounded-md p-2 mb-1"
-                    style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.success }}
-                  >
-                    <View className="flex-row items-center flex-1 gap-2">
-                      <View className="flex-row items-center gap-0.5">
-                        <Ionicons name="location" size={18} color={colors.success} />
-                        <Text className="text-xs font-semibold" style={{ color: colors.success }}>{index + 1}</Text>
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-sm font-semibold" style={{ color: colors.text }} numberOfLines={1}>
-                          {loc.name}
-                        </Text>
-                        <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }} numberOfLines={1}>
-                          {loc.address}
-                        </Text>
-                      </View>
-                    </View>
-                    <TouchableOpacity
-                      className="p-1"
-                      onPress={() => handleRemoveLocation(loc.id)}
-                    >
-                      <Ionicons name="close-circle" size={22} color={colors.danger} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
+              </TouchableOpacity>
             )}
+          </ScrollView>
 
-            {/* Use Current Location Button - Only for specific location mode */}
-            {!isChainMode && (
-              <>
-                {loading ? (
-                  <View
-                    className="flex-row items-center justify-between rounded-lg px-4 py-2 mt-2"
-                    style={{ backgroundColor: colors.surfaceGray, borderWidth: 1, borderColor: colors.primary }}
-                  >
-                    <View className="flex-row items-center gap-2">
-                      <ActivityIndicator size="small" color={colors.primary} />
-                      <Text className="text-sm font-medium" style={{ color: colors.textSecondary }}>Getting location...</Text>
-                    </View>
-                    <TouchableOpacity
-                      className="px-4 py-1 rounded-md"
-                      style={{ backgroundColor: colors.danger }}
-                      onPress={handleCancelLocation}
-                      activeOpacity={0.8}
-                    >
-                      <Text className="text-white text-sm font-semibold">Cancel</Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : (
-                  <TouchableOpacity
-                    className="flex-row items-center justify-center rounded-lg px-4 py-2 mt-2 gap-1"
-                    style={{ backgroundColor: colors.surfaceGray, borderWidth: 1, borderColor: colors.primary }}
-                    onPress={getCurrentLocation}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="navigate" size={18} color={colors.primary} />
-                    <Text className="text-sm font-semibold" style={{ color: colors.primary }}>
-                      Use Current Location
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </>
-            )}
-
-            {(isChainMode || isPremium || locations.length > 1) && (
-              <View
-                className="flex-row p-4 rounded-lg mt-6 gap-4"
-                style={{ backgroundColor: colors.accentLight, borderWidth: 1, borderColor: colors.primary }}
-              >
-                <Ionicons name="information-circle-outline" size={20} color={colors.primary} />
-                <Text className="flex-1 text-sm leading-5" style={{ color: colors.text }}>
-                  {isChainMode
-                    ? 'The app will find any nearby location of this business and notify you when you arrive.'
-                    : locations.length > 1
-                      ? `You've added ${locations.length} locations. The app will notify you when you arrive at any of them.`
-                      : 'You can add multiple locations for this reminder. The app will notify you when you arrive at any of them.'
-                  }
-                </Text>
-              </View>
-            )}
-
-            {/* Save Button */}
-            <TouchableOpacity
-              className="rounded-lg p-4 items-center mt-6 mb-4"
-              style={{ backgroundColor: isDisabled ? colors.border : colors.primary }}
+          <View className="px-5 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
+            <Button
+              label={locations.length > 1 ? `Save ${locations.length} places` : 'Save'}
               onPress={handleSave}
               disabled={isDisabled}
-              activeOpacity={0.8}
-            >
-              <Text className="text-lg font-semibold" style={{ color: isDisabled ? colors.textMuted : '#FFFFFF' }}>
-                {locations.length > 1 ? `Save ${locations.length} Locations` : 'Save Location'}
-              </Text>
-            </TouchableOpacity>
-          </ScrollView>
+            />
+          </View>
         </View>
       </KeyboardAvoidingView>
     </Modal>

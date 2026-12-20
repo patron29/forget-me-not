@@ -1,11 +1,11 @@
 import "./global.css";
 import React from 'react';
-import { View, StatusBar } from 'react-native';
+import { StatusBar, useWindowDimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ReminderListScreen from './src/screens/ReminderListScreen';
 import ReminderHistoryScreen from './src/screens/ReminderHistoryScreen';
 import LocationsScreen from './src/screens/LocationsScreen';
@@ -16,96 +16,55 @@ import PrivacyScreen from './src/screens/PrivacyScreen';
 import { ReminderProvider } from './src/utils/ReminderContext';
 import { SubscriptionProvider } from './src/utils/SubscriptionContext';
 import { ThemeProvider, useTheme } from './src/utils/ThemeContext';
+import DialogHost from './src/components/DialogHost';
 import ErrorBoundary from './src/components/ErrorBoundary';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
+const TABS = [
+  { name: 'Reminders', component: ReminderListScreen, icon: 'notifications' },
+  { name: 'Places', component: LocationsScreen, icon: 'location' },
+  { name: 'Done', component: ReminderHistoryScreen, icon: 'checkmark-circle' },
+  { name: 'Settings', component: SettingsScreen, icon: 'settings' },
+];
+
 function TabNavigator() {
   const { colors } = useTheme();
+  // A side bar suits tablets and wide browser windows better than a bottom bar.
+  const isWide = useWindowDimensions().width >= 768;
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName;
-          if (route.name === 'Reminders') {
-            iconName = focused ? 'notifications' : 'notifications-outline';
-          } else if (route.name === 'History') {
-            iconName = focused ? 'time' : 'time-outline';
-          } else if (route.name === 'Locations') {
-            iconName = focused ? 'location' : 'location-outline';
-          } else if (route.name === 'Settings') {
-            iconName = focused ? 'settings' : 'settings-outline';
-          }
-
-          if (focused) {
-            return (
-              <View style={{
-                backgroundColor: colors.primary,
-                padding: 8,
-                borderRadius: 12,
-              }}>
-                <Ionicons name={iconName} size={size} color="#FFFFFF" />
-              </View>
-            );
-          }
-
-          return <Ionicons name={iconName} size={size} color={color} />;
-        },
-        tabBarActiveTintColor: colors.text,
-        tabBarInactiveTintColor: colors.textMuted,
+      screenOptions={{
+        headerShown: false,
+        tabBarPosition: isWide ? 'left' : 'bottom',
+        tabBarActiveTintColor: colors.primary,
+        tabBarActiveBackgroundColor: isWide ? colors.primaryLight : undefined,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
-          backgroundColor: colors.tabBar,
-          borderTopWidth: 1,
-          borderTopColor: colors.tabBarBorder,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
           elevation: 0,
-          height: 80,
-          paddingBottom: 12,
-          paddingTop: 10,
+          // The default bar is too low for labels of this size.
+          ...(isWide ? { width: 220, minWidth: 220 } : { height: 60 + insets.bottom, paddingTop: 4 }),
         },
-        headerStyle: {
-          backgroundColor: colors.background,
-          elevation: 0,
-          shadowOpacity: 0,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-        },
-        headerTintColor: colors.text,
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
-        },
-      })}
+        tabBarLabelStyle: { fontSize: isWide ? 16 : 12, fontWeight: '600' },
+      }}
     >
-      <Tab.Screen
-        name="Reminders"
-        component={ReminderListScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Tab.Screen
-        name="History"
-        component={ReminderHistoryScreen}
-        options={{
-          headerTitle: 'Completed',
-        }}
-      />
-      <Tab.Screen
-        name="Locations"
-        component={LocationsScreen}
-        options={{
-          headerTitle: 'My Places',
-        }}
-      />
-      <Tab.Screen
-        name="Settings"
-        component={SettingsScreen}
-        options={{
-          headerTitle: 'Settings',
-        }}
-      />
+      {TABS.map(({ name, component, icon }) => (
+        <Tab.Screen
+          key={name}
+          name={name}
+          component={component}
+          options={{
+            tabBarIcon: ({ focused, color, size }) => (
+              <Ionicons name={focused ? icon : `${icon}-outline`} size={size} color={color} />
+            ),
+          }}
+        />
+      ))}
     </Tab.Navigator>
   );
 }
@@ -180,6 +139,7 @@ function AppContent() {
           />
         </Stack.Navigator>
       </NavigationContainer>
+      <DialogHost />
     </>
   );
 }

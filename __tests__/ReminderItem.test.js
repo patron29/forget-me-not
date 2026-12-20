@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { renderWithProviders as render, fireEvent } from '../src/test-utils';
 import ReminderItem from '../src/components/ReminderItem';
 
@@ -37,7 +38,8 @@ describe('ReminderItem', () => {
     reminder: mockReminder,
     onToggle: jest.fn(),
     onDelete: jest.fn(),
-    onEdit: jest.fn(),
+    onEditText: jest.fn(),
+    onEditPlace: jest.fn(),
   };
 
   beforeEach(() => {
@@ -116,5 +118,37 @@ describe('ReminderItem', () => {
       <ReminderItem {...defaultProps} reminder={triggeredReminder} />
     );
     expect(getByText('3x')).toBeTruthy();
+  });
+
+  it('opens its actions in place and asks before deleting', () => {
+    const onDelete = jest.fn();
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { getByText, queryByText } = render(
+      <ReminderItem {...defaultProps} onDelete={onDelete} />
+    );
+    expect(queryByText('Delete')).toBeNull();
+    fireEvent.press(getByText('Buy groceries'));
+    fireEvent.press(getByText('Delete'));
+    expect(onDelete).not.toHaveBeenCalled();
+
+    const buttons = alert.mock.calls[0][2];
+    buttons.find((b) => b.style === 'destructive').onPress();
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    alert.mockRestore();
+  });
+
+  it('offers no editing once a reminder is done', () => {
+    const { getByText, queryByText } = render(
+      <ReminderItem
+        {...defaultProps}
+        reminder={{ ...mockReminder, completed: true }}
+        onEditText={jest.fn()}
+        onEditPlace={jest.fn()}
+      />
+    );
+    fireEvent.press(getByText('Buy groceries'));
+    expect(queryByText('Edit text')).toBeNull();
+    expect(queryByText('Change place')).toBeNull();
+    expect(getByText('Delete')).toBeTruthy();
   });
 });

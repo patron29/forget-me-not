@@ -23,14 +23,20 @@ import { useTheme } from '../utils/ThemeContext';
 import { ProBadge } from './PremiumBadge';
 import { Button, column } from './ui';
 import type { LocationData } from '../types';
+import type { SavedPlace } from '../utils/savedPlaces';
 
 interface LocationPickerProps {
   visible: boolean;
   /** What the place is for, shown under the title. */
   reminderText?: string;
+  /** Places of earlier reminders, offered before any search. */
+  savedPlaces?: SavedPlace[];
   onClose: () => void;
   onLocationSelect: (location: LocationData) => void;
 }
+
+/** How many earlier places are offered at once. */
+const SAVED_PLACES_SHOWN = 5;
 
 /** A single location row the user has selected within the picker. */
 interface SelectedLocation {
@@ -41,7 +47,7 @@ interface SelectedLocation {
   longitude: number;
 }
 
-export default function LocationPicker({ visible, reminderText, onClose, onLocationSelect }: LocationPickerProps) {
+export default function LocationPicker({ visible, reminderText, savedPlaces = [], onClose, onLocationSelect }: LocationPickerProps) {
   const navigation = useNavigation<any>();
   const { colors, typography } = useTheme();
   const insets = useSafeAreaInsets();
@@ -161,7 +167,7 @@ export default function LocationPicker({ visible, reminderText, onClose, onLocat
     };
   }, [addressSearchQuery, currentLocation]);
 
-  const handleSelectAddress = (place: PlaceResult) => {
+  const handleSelectAddress = (place: Pick<PlaceResult, 'name' | 'address' | 'latitude' | 'longitude'>) => {
     if (isChainMode) {
       const businessName = place.name.split(' - ')[0].split(' (')[0].trim();
       setLocationName(businessName);
@@ -280,49 +286,43 @@ export default function LocationPicker({ visible, reminderText, onClose, onLocat
       setCurrentLocation(location.coords);
 
       if (!isChainMode) {
+        // Browsers cannot turn coordinates into an address, and a phone needs a
+        // connection for it. The coordinates are all a reminder needs.
         const reverseGeocode = await Location.reverseGeocodeAsync({
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
-        });
+        }).catch(() => []);
 
         if (locationCancelledRef.current || !isMountedRef.current) {
           if (isMountedRef.current) setLoading(false);
           return;
         }
 
-        if (reverseGeocode && reverseGeocode.length > 0) {
-          const place = reverseGeocode[0];
-          const addressText = [
-            place.name,
-            place.street,
-            place.city,
-            place.region,
-          ]
-            .filter(Boolean)
-            .join(', ');
+        const place = reverseGeocode[0];
+        const name = place?.name || 'Where I was';
+        const addressText = [place?.name, place?.street, place?.city, place?.region].filter(Boolean).join(', ');
 
-          const newLocation: SelectedLocation = {
-            id: `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
-            name: place.name || 'Current Location',
-            address: addressText,
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-          };
+        const newLocation: SelectedLocation = {
+          id: `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
+          name,
+          address: addressText,
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        };
 
-          const exists = locations.some(
-            loc => Math.abs(loc.latitude - location.coords.latitude) < 0.0001 &&
-                   Math.abs(loc.longitude - location.coords.longitude) < 0.0001
-          );
+        const exists = locations.some(
+          loc => Math.abs(loc.latitude - location.coords.latitude) < 0.0001 &&
+                 Math.abs(loc.longitude - location.coords.longitude) < 0.0001
+        );
 
-          if (!exists) {
-            setLocations(prev => [...prev, newLocation]);
-          }
+        if (!exists) {
+          setLocations(prev => [...prev, newLocation]);
+        }
 
-          setAddress(addressText);
+        setAddress(addressText);
 
-          if (!locationName) {
-            setLocationName(place.name || 'Current Location');
-          }
+        if (!locationName) {
+          setLocationName(name);
         }
       }
 
@@ -421,7 +421,7 @@ export default function LocationPicker({ visible, reminderText, onClose, onLocat
       <Ionicons name={isChainMode ? 'business' : 'location'} size={22} color={colors.onSky} />
       <View className="flex-1">
         <Text style={{ fontSize: 16, fontWeight: '600', color: colors.onSky }} numberOfLines={1}>{title}</Text>
-        <Text style={{ fontSize: 14, color: colors.onSky }} numberOfLines={1}>{detail}</Text>
+        {detail ? <Text style={{ fontSize: 14, color: colors.onSky }} numberOfLines={1}>{detail}</Text> : null}
       </View>
       <TouchableOpacity
         className="w-11 h-11 items-center justify-center"
@@ -434,7 +434,37 @@ export default function LocationPicker({ visible, reminderText, onClose, onLocat
     </View>
   );
 
+  // A place to choose, from the search or from earlier reminders
+  const placeRow = (place: SavedPlace | PlaceResult, index: number, icon: 'location-outline' | 'time-outline') => (
+    <TouchableOpacity
+      key={index}
+      className="flex-row items-center py-3"
+      style={{ minHeight: 60, gap: 14, borderBottomWidth: 1, borderBottomColor: colors.borderLight }}
+      onPress={() => handleSelectAddress(place)}
+      activeOpacity={0.6}
+      accessibilityRole="button"
+    >
+      <Ionicons name={icon} size={22} color={colors.primary} />
+      <View className="flex-1">
+        <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{place.name}</Text>
+        {place.address ? (
+          <Text style={{ fontSize: 14, color: colors.textSecondary }} numberOfLines={1}>{place.address}</Text>
+        ) : null}
+      </View>
+    </TouchableOpacity>
+  );
+
   const hasSearch = addressSearchQuery.length >= 3;
+
+  // Typing narrows the earlier places down, so they work without a search.
+  const typed = addressSearchQuery.trim().toLowerCase();
+  const offeredPlaces =
+    isChainMode || (!isPremium && locations.length > 0)
+      ? []
+      : savedPlaces
+          .filter((p) => !locations.some((l) => l.latitude === p.latitude && l.longitude === p.longitude))
+          .filter((p) => `${p.name} ${p.address}`.toLowerCase().includes(typed))
+          .slice(0, SAVED_PLACES_SHOWN);
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={handleClose}>
@@ -506,22 +536,7 @@ export default function LocationPicker({ visible, reminderText, onClose, onLocat
               </Text>
             ) : null}
 
-            {addressSearchResults.map((place, index) => (
-              <TouchableOpacity
-                key={index}
-                className="flex-row items-center py-3"
-                style={{ minHeight: 60, gap: 14, borderBottomWidth: 1, borderBottomColor: colors.borderLight }}
-                onPress={() => handleSelectAddress(place)}
-                activeOpacity={0.6}
-                accessibilityRole="button"
-              >
-                <Ionicons name="location-outline" size={22} color={colors.primary} />
-                <View className="flex-1">
-                  <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{place.name}</Text>
-                  <Text style={{ fontSize: 14, color: colors.textSecondary }} numberOfLines={1}>{place.address}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
+            {addressSearchResults.map((place, index) => placeRow(place, index, 'location-outline'))}
 
             {!isChainMode && !addressSearchQuery && (
               <TouchableOpacity
@@ -540,6 +555,13 @@ export default function LocationPicker({ visible, reminderText, onClose, onLocat
                   {loading ? 'Finding you… Cancel' : 'Use where I am now'}
                 </Text>
               </TouchableOpacity>
+            )}
+
+            {offeredPlaces.length > 0 && (
+              <View className="mt-2 mb-3">
+                <Text style={[labelStyle, { marginBottom: 0 }]}>Places you used before</Text>
+                {offeredPlaces.map((place, index) => placeRow(place, index, 'time-outline'))}
+              </View>
             )}
 
             {!isChainMode && locations.length > 0 && !addressSearchQuery && (

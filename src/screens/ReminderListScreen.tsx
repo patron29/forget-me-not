@@ -15,7 +15,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useReminders } from '../utils/ReminderContext';
+import { useReminders, CAN_REMIND_ON_ARRIVAL } from '../utils/ReminderContext';
 import { useSubscription, FREE_TIER_LIMITS } from '../utils/SubscriptionContext';
 import { useTheme } from '../utils/ThemeContext';
 import VoiceInput from '../components/VoiceInput';
@@ -25,6 +25,7 @@ import { UpgradeBanner } from '../components/PremiumBadge';
 import { Button, column, EmptyState, ScreenHeader } from '../components/ui';
 import type { Reminder, LocationData, ReminderActionError } from '../types';
 import type { RootStackParamList } from '../navigation';
+import { savedPlaces } from '../utils/savedPlaces';
 
 export default function ReminderListScreen() {
   const navigation =
@@ -216,7 +217,14 @@ export default function ReminderListScreen() {
                   />
                 }
               />
-              {permissionWarning && (
+              {!CAN_REMIND_ON_ARRIVAL && (
+                <View className="p-4 mx-5 mb-4" style={{ backgroundColor: colors.sky, borderRadius: 18 }}>
+                  <Text style={{ fontSize: 15, lineHeight: 21, color: colors.onSky }}>
+                    In a browser this is a list only, kept on this device. Reminders on arrival need the phone app.
+                  </Text>
+                </View>
+              )}
+              {CAN_REMIND_ON_ARRIVAL && permissionWarning && (
                 <TouchableOpacity
                   className="flex-row items-center p-4 mx-5 mb-4"
                   style={{ backgroundColor: colors.warning, borderRadius: 18, gap: 12 }}
@@ -247,7 +255,11 @@ export default function ReminderListScreen() {
           ListEmptyComponent={
             <EmptyState
               title="Nothing to remember"
-              message="Write what you need below, then choose the place. Your phone reminds you when you get there."
+              message={
+                CAN_REMIND_ON_ARRIVAL
+                  ? 'Write what you need below, then choose the place. Your phone reminds you when you get there.'
+                  : 'Write what you need below, then choose the place.'
+              }
               hint="For example: “Buy milk” at the grocery store"
             />
           }
@@ -314,6 +326,7 @@ export default function ReminderListScreen() {
         <LocationPicker
           visible={showLocationPicker}
           reminderText={editingReminder ? editingReminder.text : inputText.trim()}
+          savedPlaces={savedPlaces(reminders)}
           onClose={() => {
             setShowLocationPicker(false);
             setEditingReminder(null);

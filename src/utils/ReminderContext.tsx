@@ -22,6 +22,9 @@ import {
 
 const LOCATION_TASK_NAME = 'background-location-task';
 
+// A browser cannot watch the location once the page is closed.
+export const CAN_REMIND_ON_ARRIVAL = Platform.OS !== 'web';
+
 type LocationPermissionState =
   | 'full'
   | 'foreground'
@@ -145,7 +148,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   // locationPermission so tracking starts as soon as the permission resolves —
   // not only on the next reminder mutation.
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || !CAN_REMIND_ON_ARRIVAL) return;
     const hasActive = reminders.some((r) => !r.completed);
     if (!hasActive && isGeofencingActive) {
       stopGeofencing();
@@ -364,6 +367,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
     };
 
     setReminders(prevReminders => [newReminder, ...prevReminders]);
+    if (!CAN_REMIND_ON_ARRIVAL) return newReminder;
 
     // Ask once per session at most; a refusal shows a banner instead.
     if (

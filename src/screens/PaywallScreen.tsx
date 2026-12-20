@@ -9,16 +9,17 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSubscription, PRODUCT_IDS } from '../utils/SubscriptionContext';
+import { useSubscription, FREE_TIER_LIMITS, PRODUCT_IDS } from '../utils/SubscriptionContext';
 import { useTheme } from '../utils/ThemeContext';
 import { PremiumFeatureRow } from '../components/PremiumBadge';
+import { Button, column } from '../components/ui';
 import type { RootStackScreenProps } from '../navigation';
 
 type PlanType = 'monthly' | 'yearly';
 
 export default function PaywallScreen({ navigation }: RootStackScreenProps<'Paywall'>) {
   const insets = useSafeAreaInsets();
-  const { colors, isDark } = useTheme();
+  const { colors, typography } = useTheme();
   const {
     offerings,
     purchasePackage,
@@ -38,24 +39,28 @@ export default function PaywallScreen({ navigation }: RootStackScreenProps<'Payw
     (pkg: any) => pkg.product?.identifier === PRODUCT_IDS.YEARLY
   );
 
-  // Fallback prices if offerings not loaded
+  // The store's own prices, or the planned ones while they can't be loaded
   const monthlyPrice = monthlyPackage?.product?.priceString || '$2.99';
   const yearlyPrice = yearlyPackage?.product?.priceString || '$19.99';
-  const yearlyMonthlyPrice = '$1.67'; // $19.99 / 12
+  const monthlyAmount = monthlyPackage?.product?.price ?? 2.99;
+  const yearlyAmount = yearlyPackage?.product?.price ?? 19.99;
+  const saving = Math.round((1 - yearlyAmount / (monthlyAmount * 12)) * 100);
+
+  const plans: { key: PlanType; name: string; price: string; detail: string }[] = [
+    {
+      key: 'yearly',
+      name: 'Yearly',
+      price: yearlyPrice,
+      detail: saving > 0 ? `Billed once a year, ${saving}% less than monthly` : 'Billed once a year',
+    },
+    { key: 'monthly', name: 'Monthly', price: monthlyPrice, detail: 'Billed every month' },
+  ];
 
   const handlePurchase = async () => {
     const packageToPurchase = selectedPlan === 'yearly' ? yearlyPackage : monthlyPackage;
 
     if (!packageToPurchase) {
-      if (!isConfigured) {
-        // Demo mode (no RevenueCat keys configured — dev/test builds only).
-        // Use the RN Alert API — the web `alert()` global is undefined on
-        // native and would throw.
-        Alert.alert(
-          'Demo Mode',
-          'In production, this would initiate the purchase flow.'
-        );
-      } else if (offerings) {
+      if (offerings) {
         // Offerings loaded but nothing matches our product ids — a store
         // configuration problem, so retrying can't help.
         Alert.alert(
@@ -83,231 +88,139 @@ export default function PaywallScreen({ navigation }: RootStackScreenProps<'Payw
     }
   };
 
-  const handleRestore = async () => {
-    await restorePurchases();
-  };
-
-  const openTerms = () => {
-    navigation.navigate('Terms');
-  };
-
-  const openPrivacy = () => {
-    navigation.navigate('Privacy');
-  };
-
   if (isPremium) {
     return (
-      <View className="flex-1 justify-center items-center p-6" style={{ backgroundColor: colors.background }}>
-        <View
-          className="w-20 h-20 rounded-full justify-center items-center mb-4"
-          style={{ backgroundColor: colors.premiumGold }}
-        >
-          <Ionicons name="star" size={40} color="#000" />
+      <View className="flex-1 justify-center p-6" style={{ backgroundColor: colors.background }}>
+        <View style={[column, { maxWidth: 420, gap: 10 }]}>
+          <Text style={[typography.display, { color: colors.text }]}>You have Premium</Text>
+          <Text style={[typography.body, { color: colors.textSecondary, marginBottom: 14 }]}>
+            Every feature is switched on. Thank you.
+          </Text>
+          <Button label="Continue" onPress={() => navigation.goBack()} />
         </View>
-        <Text className="text-2xl font-bold mb-2" style={{ color: colors.text }}>You're Premium!</Text>
-        <Text className="text-base text-center mb-6" style={{ color: colors.textSecondary }}>
-          You have access to all premium features.
-        </Text>
-        <TouchableOpacity
-          className="px-8 py-4 rounded-xl"
-          style={{ backgroundColor: colors.primary }}
-          onPress={() => navigation.goBack()}
-        >
-          <Text className="text-white text-base font-semibold">Continue</Text>
-        </TouchableOpacity>
       </View>
     );
   }
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      <ScrollView
-        className="flex-1"
-        // Reserve enough room for the absolutely-positioned Subscribe bar
-        // (button + fine print + bottom safe-area inset) so the Terms/Privacy
-        // links at the end of the scroll aren't hidden behind it and stay
-        // tappable. The old fixed 120 was shorter than the bar on tall phones.
-        contentContainerStyle={{ paddingBottom: insets.bottom + 190 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View
-          className="items-center px-6 pb-6"
-          style={{ paddingTop: insets.top + 20 }}
-        >
-          <TouchableOpacity
-            className="absolute right-4 p-2"
-            style={{ top: insets.top + 10 }}
-            onPress={() => navigation.goBack()}
-          >
-            <Ionicons name="close" size={28} color={colors.text} />
-          </TouchableOpacity>
-
-          <View
-            className="w-20 h-20 rounded-full justify-center items-center mb-4"
-            style={{ backgroundColor: colors.premiumGold }}
-          >
-            <Ionicons name="star" size={40} color="#000" />
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }}>
+        <View style={{ backgroundColor: colors.premium, paddingTop: insets.top + 12 }}>
+          <View className="px-5 pb-7" style={column}>
+            <TouchableOpacity
+              className="w-11 h-11 items-center justify-center self-end"
+              style={{ marginRight: -10 }}
+              onPress={() => navigation.goBack()}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
+              <Ionicons name="close" size={28} color={colors.onPremium} />
+            </TouchableOpacity>
+            <Text accessibilityRole="header" style={[typography.display, { color: colors.onPremium }]}>
+              Remember everything, everywhere
+            </Text>
+            <Text style={{ fontSize: 17, color: colors.onPremium, marginTop: 6 }}>Forget Me Not Premium</Text>
           </View>
-          <Text className="text-3xl font-bold text-center" style={{ color: colors.text }}>
-            Upgrade to Premium
-          </Text>
-          <Text className="text-base text-center mt-2" style={{ color: colors.textSecondary }}>
-            Unlock the full power of Forget Me Not
-          </Text>
         </View>
 
-        {/* Features */}
-        <View className="px-6 mb-6">
+        <View className="px-5 pt-4" style={column}>
           <PremiumFeatureRow
             icon="infinite"
-            title="Unlimited Reminders"
-            description="Create as many reminders as you need"
+            title="Unlimited reminders"
+            description={`The free app holds ${FREE_TIER_LIMITS.MAX_REMINDERS} at a time.`}
           />
           <PremiumFeatureRow
-            icon="business"
-            title="Chain Mode"
-            description="Get reminded at any location of a business"
+            icon="business-outline"
+            title="Chain mode"
+            description="Get reminded at any branch of a shop, not just one."
           />
           <PremiumFeatureRow
-            icon="location"
-            title="Multiple Locations"
-            description="Add multiple addresses per reminder"
+            icon="location-outline"
+            title="Several places"
+            description="Give one reminder more than one address."
           />
-          <PremiumFeatureRow
-            icon="notifications"
-            title="Priority Support"
-            description="Get help when you need it"
-          />
-        </View>
+          <PremiumFeatureRow icon="mail-outline" title="Priority support" description="Your questions are answered first." />
 
-        {/* Pricing Cards */}
-        <View className="px-6 mb-6">
-          <Text className="text-lg font-bold mb-4" style={{ color: colors.text }}>Choose Your Plan</Text>
-
-          {/* Yearly Plan */}
-          <TouchableOpacity
-            className="rounded-2xl p-4 mb-3"
-            style={{
-              backgroundColor: selectedPlan === 'yearly' ? colors.primaryLight : colors.surfaceGray,
-              borderWidth: 2,
-              borderColor: selectedPlan === 'yearly' ? colors.primary : colors.border,
-            }}
-            onPress={() => setSelectedPlan('yearly')}
-            activeOpacity={0.8}
-          >
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <View
-                  className="w-6 h-6 rounded-full border-2 mr-3 justify-center items-center"
+          <View className="mt-5" style={{ gap: 10 }} accessibilityRole="radiogroup" accessibilityLabel="Plan">
+            {plans.map(({ key, name, price, detail }) => {
+              const selected = selectedPlan === key;
+              return (
+                <TouchableOpacity
+                  key={key}
+                  className="flex-row items-center p-4"
                   style={{
-                    borderColor: selectedPlan === 'yearly' ? colors.primary : colors.textLight,
-                    backgroundColor: selectedPlan === 'yearly' ? colors.primary : 'transparent',
+                    gap: 14,
+                    borderRadius: 18,
+                    borderWidth: 2,
+                    backgroundColor: selected ? colors.primaryLight : colors.surface,
+                    borderColor: selected ? colors.primary : colors.border,
                   }}
+                  onPress={() => setSelectedPlan(key)}
+                  activeOpacity={0.8}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
                 >
-                  {selectedPlan === 'yearly' && (
-                    <Ionicons name="checkmark" size={16} color="#FFF" />
-                  )}
-                </View>
-                <View>
-                  <View className="flex-row items-center gap-2">
-                    <Text className="text-lg font-bold" style={{ color: colors.text }}>Yearly</Text>
-                    <View
-                      className="px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: colors.success }}
-                    >
-                      <Text className="text-xs font-bold text-white">SAVE 44%</Text>
-                    </View>
+                  <Ionicons
+                    name={selected ? 'radio-button-on' : 'radio-button-off'}
+                    size={24}
+                    color={selected ? colors.primary : colors.textMuted}
+                  />
+                  <View className="flex-1">
+                    <Text style={[typography.heading, { color: colors.text }]}>{name}</Text>
+                    <Text style={{ fontSize: 14, color: colors.textSecondary }}>{detail}</Text>
                   </View>
-                  <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                    {yearlyMonthlyPrice}/month, billed annually
-                  </Text>
-                </View>
-              </View>
-              <Text className="text-xl font-bold" style={{ color: colors.primary }}>{yearlyPrice}</Text>
-            </View>
-          </TouchableOpacity>
+                  <Text style={[typography.heading, { color: colors.text }]}>{price}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-          {/* Monthly Plan */}
-          <TouchableOpacity
-            className="rounded-2xl p-4"
-            style={{
-              backgroundColor: selectedPlan === 'monthly' ? colors.primaryLight : colors.surfaceGray,
-              borderWidth: 2,
-              borderColor: selectedPlan === 'monthly' ? colors.primary : colors.border,
-            }}
-            onPress={() => setSelectedPlan('monthly')}
-            activeOpacity={0.8}
-          >
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <View
-                  className="w-6 h-6 rounded-full border-2 mr-3 justify-center items-center"
-                  style={{
-                    borderColor: selectedPlan === 'monthly' ? colors.primary : colors.textLight,
-                    backgroundColor: selectedPlan === 'monthly' ? colors.primary : 'transparent',
-                  }}
-                >
-                  {selectedPlan === 'monthly' && (
-                    <Ionicons name="checkmark" size={16} color="#FFF" />
-                  )}
-                </View>
-                <View>
-                  <Text className="text-lg font-bold" style={{ color: colors.text }}>Monthly</Text>
-                  <Text className="text-sm" style={{ color: colors.textSecondary }}>Billed monthly</Text>
-                </View>
-              </View>
-              <Text className="text-xl font-bold" style={{ color: colors.text }}>{monthlyPrice}</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* Restore */}
-        <TouchableOpacity
-          className="items-center py-3"
-          onPress={handleRestore}
-          disabled={isLoading}
-        >
-          <Text className="text-base font-medium" style={{ color: colors.primary }}>
-            Restore Purchases
-          </Text>
-        </TouchableOpacity>
-
-        {/* Legal */}
-        <View className="flex-row justify-center gap-4 px-6 mt-4">
-          <TouchableOpacity onPress={openTerms}>
-            <Text className="text-sm" style={{ color: colors.textMuted }}>Terms of Service</Text>
-          </TouchableOpacity>
-          <Text style={{ color: colors.textMuted }}>•</Text>
-          <TouchableOpacity onPress={openPrivacy}>
-            <Text className="text-sm" style={{ color: colors.textMuted }}>Privacy Policy</Text>
-          </TouchableOpacity>
+          <View className="flex-row flex-wrap justify-between mt-4">
+            {[
+              { label: 'Restore purchases', onPress: restorePurchases },
+              { label: 'Terms', onPress: () => navigation.navigate('Terms') },
+              { label: 'Privacy', onPress: () => navigation.navigate('Privacy') },
+            ].map(({ label, onPress }) => (
+              <TouchableOpacity
+                key={label}
+                className="justify-center"
+                style={{ minHeight: 44 }}
+                onPress={onPress}
+                disabled={isLoading}
+                accessibilityRole="button"
+              >
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.primary }}>{label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       </ScrollView>
 
-      {/* Purchase Button */}
       <View
-        className="absolute bottom-0 left-0 right-0 border-t px-6 pt-4"
-        style={{ backgroundColor: colors.background, borderTopColor: colors.border, paddingBottom: insets.bottom + 16 }}
+        className="px-5 pt-4"
+        style={{
+          backgroundColor: colors.surface,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+          paddingBottom: insets.bottom + 16,
+        }}
       >
-        <TouchableOpacity
-          className="py-4 rounded-xl items-center"
-          style={{ backgroundColor: colors.primary }}
-          onPress={handlePurchase}
-          disabled={isLoading}
-          activeOpacity={0.8}
-        >
+        <View style={column}>
           {isLoading ? (
-            <ActivityIndicator color="#FFF" />
+            <ActivityIndicator color={colors.primary} style={{ height: 50 }} />
+          ) : isConfigured ? (
+            <>
+              <Button label="Subscribe" onPress={handlePurchase} />
+              <Text style={{ fontSize: 13, textAlign: 'center', color: colors.textSecondary, marginTop: 10 }}>
+                Renews automatically. Cancel anytime.
+              </Text>
+            </>
           ) : (
-            <Text className="text-white text-lg font-bold">
-              Subscribe Now
+            <Text style={[typography.body, { textAlign: 'center', color: colors.textSecondary }]}>
+              Premium is not on sale yet.
             </Text>
           )}
-        </TouchableOpacity>
-        <Text className="text-xs text-center mt-3" style={{ color: colors.textMuted }}>
-          Cancel anytime. Subscription renews automatically.
-        </Text>
+        </View>
       </View>
     </View>
   );

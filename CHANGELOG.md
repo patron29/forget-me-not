@@ -18,5 +18,21 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- New look on every screen, in the colours of the app icon, for light and dark.
+  The tabs are now Reminders, Places, Done and Settings, with a side bar on
+  tablets and wide windows.
+- Tapping a reminder opens its actions in place. They replace the hidden swipe
+  buttons and the menus in pop-ups. Ticking one off can be undone.
+- Places lists only what is still to do there.
+- The paywall says Premium is not on sale yet when no store keys are set, and
+  works out the yearly saving from the store's own prices.
 - `.env.example` has empty values. The made-up RevenueCat keys it had would
   have switched demo mode off when copied into `.env`.
+
+### Fixed
+
+- Questions and messages appear on the web version. Deleting, editing and the
+  free-limit message did nothing in a browser before.
+- Changing the place of a reminder keeps every place that was chosen, not only
+  the first, and no longer replaces text being typed for a new reminder.
+- The "Notifications are off" warning no longer offers to allow location.

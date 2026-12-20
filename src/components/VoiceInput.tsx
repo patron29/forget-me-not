@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { TouchableOpacity, Alert, Animated, View } from 'react-native';
+import { TouchableOpacity, Alert, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/ThemeContext';
 
@@ -45,7 +45,7 @@ export default function VoiceInput({ onVoiceResult }: VoiceInputProps) {
     loopRef.current = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
-          toValue: 1.3,
+          toValue: 1.12,
           duration: 800,
           useNativeDriver: true,
         }),
@@ -155,19 +155,19 @@ export default function VoiceInput({ onVoiceResult }: VoiceInputProps) {
       accessibilityRole="button"
       accessibilityLabel={isListening ? 'Stop voice input' : 'Start voice input'}
     >
+      {/* Animated.View ignores className */}
       <Animated.View
-        className="w-11 h-11 rounded-full justify-center items-center border-2"
         style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          alignItems: 'center',
+          justifyContent: 'center',
           transform: [{ scale: pulseAnim }],
-          backgroundColor: isListening ? colors.danger : colors.pastelBlue,
-          borderColor: isListening ? colors.danger : colors.primary,
+          backgroundColor: isListening ? colors.danger : colors.sky,
         }}
       >
-        <Ionicons
-          name={isListening ? 'mic' : 'mic-outline'}
-          size={24}
-          color={isListening ? '#FFFFFF' : colors.primary}
-        />
+        <Ionicons name="mic" size={22} color={isListening ? colors.onDanger : colors.onSky} />
       </Animated.View>
     </TouchableOpacity>
   );

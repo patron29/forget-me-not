@@ -1,6 +1,10 @@
 import React, { ReactNode, ErrorInfo } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { lightColors } from '../utils/ThemeContext';
+import { column } from './ui';
+
+// Wraps ThemeProvider, so it cannot read the chosen theme and is always light.
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -33,22 +37,21 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   render() {
     if (this.state.hasError) {
       return (
-        <View className="flex-1 justify-center items-center p-8 bg-white">
-          <View className="w-20 h-20 rounded-full bg-pastel-pink justify-center items-center mb-6">
-            <Ionicons name="warning-outline" size={48} color="#1A1A1A" />
-          </View>
-          <Text className="text-xl font-bold text-text mb-2">
+        <View className="flex-1 justify-center p-8" style={[column, { backgroundColor: lightColors.background }]}>
+          <Ionicons name="warning-outline" size={44} color={lightColors.primary} />
+          <Text className="text-2xl font-bold mt-4" style={{ color: lightColors.text }}>
             Something went wrong
           </Text>
-          <Text className="text-base text-text-secondary text-center mb-8">
+          <Text className="text-base mt-2 mb-8" style={{ color: lightColors.textSecondary }}>
             {this.props.fallbackMessage || 'An unexpected error occurred. Please try again.'}
           </Text>
           <TouchableOpacity
-            className="flex-row items-center gap-2 bg-primary px-6 py-4 rounded-lg active:opacity-80"
+            className="items-center justify-center"
+            style={{ minHeight: 50, borderRadius: 25, backgroundColor: lightColors.primary }}
             onPress={this.handleRetry}
+            accessibilityRole="button"
           >
-            <Ionicons name="refresh-outline" size={20} color="#FFFFFF" />
-            <Text className="text-white text-base font-semibold">Try Again</Text>
+            <Text className="text-base font-semibold" style={{ color: lightColors.onPrimary }}>Try Again</Text>
           </TouchableOpacity>
         </View>
       );

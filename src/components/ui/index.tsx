@@ -1,131 +1,58 @@
 import React, { ReactNode } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleProp,
-  ViewStyle,
-  GestureResponderEvent,
-  ViewProps,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/ThemeContext';
-import type { ThemeColors, Elevation } from '../../utils/ThemeContext';
 
-// Ionicons glyph name — shared by the icon-bearing primitives below.
-type IoniconName = keyof typeof Ionicons.glyphMap;
+export type IoniconName = keyof typeof Ionicons.glyphMap;
 
-/**
- * Shared UI primitives built on the theme's design tokens (spacing / radius /
- * typography / elevation). Screens compose these instead of re-deriving the
- * same card/header/button styling inline, which keeps the look consistent and
- * makes future visual changes a one-file edit.
- */
-
-interface CardProps extends ViewProps {
-  children?: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  elevation?: keyof Elevation;
-  padded?: boolean;
-}
-
-// Elevated surface card.
-export function Card({ children, style, elevation = 'sm', padded = true, ...rest }: CardProps) {
-  const { colors, radius, spacing, elevation: el } = useTheme();
-  return (
-    <View
-      style={[
-        {
-          backgroundColor: colors.surface,
-          borderRadius: radius.xl,
-          borderWidth: 1,
-          borderColor: colors.borderLight,
-          padding: padded ? spacing.xl : 0,
-        },
-        el[elevation],
-        style,
-      ]}
-      {...rest}
-    >
-      {children}
-    </View>
-  );
-}
+/** Keeps a screen readable on tablets and in a wide browser window. */
+export const column: ViewStyle = { width: '100%', maxWidth: 680, alignSelf: 'center' };
 
 interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
-  icon?: ReactNode;
   right?: ReactNode;
-  style?: StyleProp<ViewStyle>;
 }
 
-// Screen header: optional logo/icon, title, subtitle, and right-side slot.
-export function ScreenHeader({ title, subtitle, icon, right, style }: ScreenHeaderProps) {
-  const { colors, spacing, typography } = useTheme();
+// Large title at the top of a tab, clear of the status bar.
+export function ScreenHeader({ title, subtitle, right }: ScreenHeaderProps) {
+  const { colors, typography } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <View
-      style={[
-        { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-        style,
-      ]}
+      className="flex-row items-center px-5 pb-4"
+      style={[column, { paddingTop: insets.top + 16, gap: 12 }]}
     >
-      {icon ? <View>{icon}</View> : null}
-      <View style={{ flex: 1 }}>
-        <Text style={[typography.title, { color: colors.text }]}>{title}</Text>
+      <View className="flex-1">
+        <Text accessibilityRole="header" style={[typography.display, { color: colors.text }]}>
+          {title}
+        </Text>
         {subtitle ? (
-          <Text
-            style={[
-              typography.caption,
-              { color: colors.textMuted, marginTop: 2 },
-            ]}
-          >
-            {subtitle}
-          </Text>
+          <Text style={[typography.body, { color: colors.textSecondary, marginTop: 2 }]}>{subtitle}</Text>
         ) : null}
       </View>
-      {right ? <View>{right}</View> : null}
+      {right}
     </View>
   );
 }
 
-type StatCardTone = 'neutral' | 'primary' | 'warning' | 'danger';
-
-interface StatCardProps {
-  value: ReactNode;
-  label: string;
-  tone?: StatCardTone;
+interface CardProps {
+  children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }
 
-// Compact statistic tile (the "Active" / "Completed" counters).
-export function StatCard({ value, label, tone = 'neutral', style }: StatCardProps) {
-  const { colors, radius, spacing, typography } = useTheme();
-  const tones: Record<StatCardTone, { bg: string; border: string; fg: string; label: string }> = {
-    neutral: { bg: colors.surfaceGray, border: colors.border, fg: colors.text, label: colors.textMuted },
-    primary: { bg: colors.primaryLight, border: colors.primary, fg: colors.primary, label: colors.primary },
-    warning: { bg: colors.warningLight, border: colors.warning, fg: colors.warning, label: colors.warning },
-    danger: { bg: colors.dangerLight, border: colors.danger, fg: colors.danger, label: colors.danger },
-  };
-  const t = tones[tone] || tones.neutral;
+// Plain surface that groups rows.
+export function Card({ children, style }: CardProps) {
+  const { colors } = useTheme();
   return (
     <View
       style={[
-        {
-          flex: 1,
-          backgroundColor: t.bg,
-          borderColor: t.border,
-          borderWidth: 1,
-          borderRadius: radius.xl,
-          padding: spacing.xl,
-        },
+        { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, overflow: 'hidden' },
         style,
       ]}
     >
-      <Text style={[typography.display, { color: t.fg, marginBottom: 2 }]}>
-        {value}
-      </Text>
-      <Text style={[typography.overline, { color: t.label }]}>{label}</Text>
+      {children}
     </View>
   );
 }
@@ -137,81 +64,103 @@ interface EmptyStateProps {
   hint?: string;
 }
 
-// Centered empty-state with icon, title, message and optional hint chip.
-export function EmptyState({ icon = 'sparkles-outline', title, message, hint }: EmptyStateProps) {
-  const { colors, radius, spacing, typography } = useTheme();
+export function EmptyState({ icon = 'location-outline', title, message, hint }: EmptyStateProps) {
+  const { colors, typography } = useTheme();
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl }}>
+    <View className="flex-1 items-center justify-center px-6 py-10">
       <View
-        style={{
-          width: 80,
-          height: 80,
-          borderRadius: radius.full,
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: spacing.lg,
-          backgroundColor: colors.surfaceGray,
-          borderWidth: 1,
-          borderColor: colors.border,
-        }}
+        className="w-16 h-16 items-center justify-center mb-4"
+        style={{ backgroundColor: colors.sky, borderRadius: 32 }}
       >
-        <Ionicons name={icon} size={40} color={colors.textMuted} />
+        <Ionicons name={icon} size={30} color={colors.onSky} />
       </View>
-      {title ? (
-        <Text style={[typography.title, { color: colors.text, marginBottom: 4 }]}>{title}</Text>
-      ) : null}
+      {title ? <Text style={[typography.title, { color: colors.text, textAlign: 'center' }]}>{title}</Text> : null}
       {message ? (
-        <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center', lineHeight: 22, marginBottom: spacing.lg }]}>
+        <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center', lineHeight: 23, marginTop: 6, maxWidth: 300 }]}>
           {message}
         </Text>
       ) : null}
       {hint ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: spacing.lg, borderRadius: radius.md, backgroundColor: colors.pastelPurple }}>
-          <View style={{ width: 6, height: 6, borderRadius: radius.full, backgroundColor: colors.primary }} />
-          <Text style={[typography.caption, { color: colors.text }]}>{hint}</Text>
-        </View>
+        <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center', marginTop: 14 }]}>{hint}</Text>
       ) : null}
     </View>
   );
 }
 
-interface PrimaryButtonProps {
+type ButtonTone = 'primary' | 'quiet' | 'danger';
+
+interface ButtonProps {
   label: string;
-  onPress?: (event: GestureResponderEvent) => void;
+  onPress?: () => void;
   icon?: IoniconName;
   disabled?: boolean;
+  tone?: ButtonTone;
   style?: StyleProp<ViewStyle>;
-  /** Theme colour key used as the button background (e.g. 'primary', 'danger'). */
-  tone?: keyof ThemeColors;
 }
 
-// Filled primary action button.
-export function PrimaryButton({ label, onPress, icon, disabled, style, tone = 'primary' }: PrimaryButtonProps) {
-  const { colors, radius, spacing, typography, elevation } = useTheme();
-  const bg = disabled ? colors.surfaceGray : colors[tone] || colors.primary;
-  const fg = disabled ? colors.textMuted : '#FFFFFF';
+export function Button({ label, onPress, icon, disabled, tone = 'primary', style }: ButtonProps) {
+  const { colors } = useTheme();
+  const tones: Record<ButtonTone, { bg: string; fg: string }> = {
+    primary: { bg: colors.primary, fg: colors.onPrimary },
+    quiet: { bg: colors.surfaceGray, fg: colors.text },
+    danger: { bg: colors.danger, fg: colors.onDanger },
+  };
+  const { bg, fg } = disabled ? { bg: colors.surfaceGray, fg: colors.textMuted } : tones[tone];
   return (
     <TouchableOpacity
+      className="flex-row items-center justify-center px-5"
+      style={[{ minHeight: 50, borderRadius: 25, backgroundColor: bg, gap: 8 }, style]}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.85}
-      style={[
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          backgroundColor: bg,
-          borderRadius: radius.lg,
-          paddingVertical: spacing.lg,
-          paddingHorizontal: spacing.xl,
-        },
-        !disabled && elevation.sm,
-        style,
-      ]}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
     >
       {icon ? <Ionicons name={icon} size={20} color={fg} /> : null}
-      <Text style={[typography.heading, { color: fg }]}>{label}</Text>
+      <Text className="text-base font-semibold" style={{ color: fg }}>
+        {label}
+      </Text>
     </TouchableOpacity>
+  );
+}
+
+interface SegmentedProps<T extends string> {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}
+
+// One choice out of a few short ones.
+export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
+  const { colors } = useTheme();
+  return (
+    <View
+      className="flex-row"
+      style={{ backgroundColor: colors.surfaceGray, borderRadius: 14, padding: 3 }}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <TouchableOpacity
+            key={option.value}
+            className="flex-1 items-center justify-center"
+            style={{ minHeight: 42, borderRadius: 11, backgroundColor: selected ? colors.surface : 'transparent' }}
+            onPress={() => onChange(option.value)}
+            activeOpacity={0.7}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+          >
+            <Text
+              style={{ fontSize: 15, fontWeight: selected ? '700' : '500', color: selected ? colors.text : colors.textSecondary }}
+            >
+              {option.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
   );
 }

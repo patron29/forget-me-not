@@ -42,17 +42,16 @@ A location-based reminder app that sends you notifications when you arrive at sp
 - View all active location-based reminders
 - Add new reminders with voice or text input
 - See location names and addresses for each reminder
+- Tap a reminder to edit it, change its place, hear it or delete it
 - Track how many times a reminder has been triggered
 
-### History Tab
+### Done Tab
 - View completed reminders
-- Filter by time period (All, Today, Week, Month)
-- See completion statistics
-- Clear history when needed
+- Filter by time period (All, Today, 7 days, 30 days)
+- Put a reminder back, or delete them all
 
-### Locations Tab
-- View reminders grouped by location
-- See active and completed counts per location
+### Places Tab
+- View active reminders grouped by place
 - Quickly access all reminders for a specific place
 
 ## Tech Stack
@@ -124,7 +123,7 @@ forget-me-not/
 │   │   ├── ReminderItem.tsx       # Individual reminder component
 │   │   ├── VoiceInput.tsx         # Voice recording button
 │   │   ├── LocationPicker.tsx     # Location selection modal
-│   │   ├── BusinessSearch.tsx     # Places API business search
+│   │   ├── DialogHost.tsx         # Shows Alert.alert in the browser
 │   │   ├── PremiumBadge.tsx       # Premium / lock badges
 │   │   ├── ErrorBoundary.tsx      # Crash boundary
 │   │   └── ui/                    # Shared themed primitives (Card, buttons, …)

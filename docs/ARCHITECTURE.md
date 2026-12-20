@@ -33,7 +33,7 @@ App.js                    NavigationContainer: tabs + stack
 src/
   screens/                ReminderList, ReminderHistory, Locations, Settings,
                           Paywall, Terms, Privacy (one file per screen)
-  components/             ReminderItem, LocationPicker, BusinessSearch,
+  components/             ReminderItem, LocationPicker, DialogHost,
                           VoiceInput, PremiumBadge, ErrorBoundary,
                           ui/ (shared themed primitives)
   services/
@@ -122,7 +122,11 @@ Google Cloud Console (Places API only + app identifiers) — see
 
 `ThemeContext` provides light/dark tokens and a `useTheme` hook. Shared
 primitives in `src/components/ui/` (Card, buttons, …) consume the tokens;
-screens and components style with NativeWind/Tailwind classes.
+screens and components style with NativeWind/Tailwind classes, and take every
+colour from the tokens. `Animated.View` ignores `className`.
+
+`DialogHost` shows `Alert.alert` in the browser, where react-native-web does
+nothing with it. Phones keep the system dialogs.
 
 ## External services
 

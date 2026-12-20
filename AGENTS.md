@@ -24,7 +24,7 @@ Local storage only — no backend, no sync, no user accounts.
 - NativeWind 4.2.7 + Tailwind CSS 3.4.19 (`global.css`, `tailwind.config.js`)
 - TypeScript 7.0.2 for `src/` (`.tsx`/`.ts`); JavaScript for tests and `App.js`
 - AsyncStorage for all persistence; no database
-- Jest 30 + jest-expo preset; 8 suites, 58 tests
+- Jest 30 + jest-expo preset; 10 suites, 68 tests
 - Package manager: npm (`package-lock.json` is committed)
 
 ## Entry points and layout
@@ -44,7 +44,7 @@ Local storage only — no backend, no sync, no user accounts.
   helpers)
 - `src/types.ts`, `src/navigation.ts` (root stack param list),
   `src/test-utils.tsx`
-- `__tests__/` — 8 Jest suites, one per major module
+- `__tests__/` — 10 Jest suites, one per major module
 - Config: `app.json` (bundle ids `com.forgetmenot.app` iOS + Android,
   permissions incl. background location and `RECORD_AUDIO`, EAS project id
   `fcef49a9-0d48-46fd-882a-213e95f716fe`), `eas.json` (development / preview /
@@ -59,7 +59,7 @@ npm start            # expo start (dev server)
 npm run android      # run on Android emulator/device
 npm run ios          # run on iOS simulator
 npm run web          # web (limited: no geofencing/notifications)
-npm test             # Jest — 8 suites, 58 tests
+npm test             # Jest — 10 suites, 68 tests
 npm run test:watch   # Jest in watch mode
 npm run test:coverage
 npm run typecheck    # tsc --noEmit
@@ -84,6 +84,8 @@ locally and as EAS environment variables
 (`eas env:create --environment production --name <NAME> --value <VALUE>`).
 
 - `EXPO_PUBLIC_GOOGLE_PLACES_API_KEY` — Google Places API (New, v1)
+- `EXPO_PUBLIC_GOOGLE_PLACES_WEB_API_KEY` — optional, website only: a second
+  key restricted by web address. Without it, place search is off on the web
 - `EXPO_PUBLIC_REVENUECAT_IOS_KEY` — RevenueCat iOS SDK key
 - `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` — RevenueCat Android SDK key
 - `EXPO_PUBLIC_ANDROID_CERT_SHA1` — optional, only if the Places key uses an
@@ -133,7 +135,8 @@ eas submit --platform ios       # prompts for Apple credentials on first run
 - `ThemeContext` has one known flaky test: it timed out once under full-suite
   parallel load and passes when run alone. A future red run in that suite
   should be investigated, not assumed flaky.
-- No CI, no GitHub Actions workflows.
+- CI (`.github/workflows/ci.yml`) runs typecheck, tests and the web export on
+  every PR. It needs no keys.
 
 ## Conventions
 
@@ -144,7 +147,7 @@ eas submit --platform ios       # prompts for Apple credentials on first run
 - Styling via NativeWind/Tailwind classes, not inline styles, where a
   utility exists.
 - Tests: Jest + `@testing-library/react-native`. Add or update a test with
-  any behavior change; keep the suite green (`npm test`, 58 tests) and the
+  any behavior change; keep the suite green (`npm test`, 68 tests) and the
   typecheck clean (`npm run typecheck`) before submitting.
 - Chain/franchise mode exists (`isChain` on `LocationData`, chain search in
   `placesService.ts`). See [CHAIN_MODE_SETUP.md](CHAIN_MODE_SETUP.md).

@@ -91,7 +91,7 @@ Google Places API requires billing to be enabled, but includes $200 free credit 
 When chain mode is enabled:
 
 1. **Every 30 seconds** (or when you move 50 meters), the app checks your location
-2. It searches for nearby locations matching the business name **within 5km radius**
+2. It looks up locations matching the business name **within 5km**, remembers them for a day, and only looks again when you leave that area (after about 1km where there are many)
 3. If ANY matching location is within the **100 m alert radius**, you get notified
 4. The notification shows the specific location you're near
 
@@ -158,11 +158,9 @@ no per-reminder radius setting in the current version.
 
 ### API quota exceeded?
 
-Free tier includes $200/month credit:
-- Each proximity check uses ~1 request per chain reminder
-- At 30-second intervals, that's ~2 requests/minute
-- Daily cost: ~$0.05 per active chain reminder
-- Monthly: ~$1.50 per active chain reminder
+Each chain name uses one request per area visited per day, plus one each time
+the app starts. Distances are worked out on the phone and cost nothing.
+Check Google's current price list for what a request costs.
 
 To reduce costs:
 - Delete chain reminders you're not actively using
@@ -173,25 +171,15 @@ To reduce costs:
 - Your API key is stored locally in the app
 - Location data is only checked on your device
 - Google Places API receives:
-  - Your current coordinates (only when checking proximity)
+  - Your current coordinates (only when looking up a new area)
   - The business name you're searching for
 - No location history is stored on servers
 
 ## Advanced: Customizing Search Radius
 
-Edit `src/utils/ReminderContext.js` line ~149:
-
-```javascript
-const chainMatch = await checkChainProximity(
-  currentLocation.latitude,
-  currentLocation.longitude,
-  reminder.location.name,
-  5000, // ← Change this value (in meters)
-  reminder.location.radius
-);
-```
-
-Default is 5000m (5km). You can increase for rural areas or decrease to reduce API usage.
+The 5000 m search radius is passed to `checkChainProximity` in
+`src/utils/ReminderContext.tsx` (two places). The lookup cache is in
+`src/services/placesService.ts`.
 
 ## Support
 
@@ -200,13 +188,3 @@ If you encounter issues:
 2. Verify API key is valid and Places API is enabled
 3. Ensure billing is enabled on Google Cloud (even for free tier)
 4. Check location permissions are set to "Always"
-
-## Cost Estimate
-
-**Free tier (most users):**
-- $0/month with $200 free credit
-- Supports ~133 active chain reminders
-
-**Heavy usage:**
-- Each active chain reminder costs ~$1.50/month
-- 10 chain reminders = $15/month (still under $200 credit)

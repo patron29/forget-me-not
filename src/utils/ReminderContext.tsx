@@ -6,7 +6,7 @@ import React, {
   useRef,
   ReactNode,
 } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
@@ -22,7 +22,12 @@ import {
 
 const LOCATION_TASK_NAME = 'background-location-task';
 
-type LocationPermissionState = 'full' | 'foreground' | 'denied' | null;
+type LocationPermissionState =
+  | 'full'
+  | 'foreground'
+  | 'denied'
+  | 'undetermined'
+  | null;
 
 type NotificationPermissionState = 'granted' | 'denied' | null;
 
@@ -49,6 +54,7 @@ export interface ReminderContextValue {
   getRemindersByLocation: (locationName: string) => Reminder[];
   checkProximity: (currentLocation: Coords) => Promise<void>;
   locationPermission: LocationPermissionState;
+  requestPermissions: () => Promise<void>;
   notificationPermission: NotificationPermissionState;
   isPremium: boolean;
   getReminderUsage: () => {
@@ -77,6 +83,24 @@ Notifications.setNotificationHandler({
   }),
 });
 
+/**
+ * Says why location is needed all the time before the system asks for it.
+ * Google Play requires this text to appear in the app first. Resolves to
+ * whether the user wants to go on.
+ */
+const explainBackgroundLocation = () =>
+  new Promise<boolean>((resolve) => {
+    Alert.alert(
+      'Allow location all the time?',
+      'Forget Me Not collects location data to remind you when you arrive at your saved places, even when the app is closed or not in use.',
+      [
+        { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Continue', onPress: () => resolve(true) },
+      ],
+      { cancelable: false }
+    );
+  });
+
 export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [locationPermission, setLocationPermission] =
@@ -89,6 +113,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   // state, or a transient storage error would permanently wipe saved data.
   const persistenceBlocked = useRef(false);
   const isLoadedRef = useRef(false);
+  const permissionsRequested = useRef(false);
   // Serializes start/stop geofencing so a rapid state change can't interleave
   // an in-flight stop with a new start (or vice versa).
   const geofencingOp = useRef<Promise<void>>(Promise.resolve());
@@ -104,7 +129,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     loadReminders();
-    requestPermissions();
+    refreshPermissions();
   }, []);
 
   // Only save after initial load is complete
@@ -189,15 +214,17 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   };
 
   // Non-prompting permission re-check (unlike requestPermissions, safe to run
-  // on every foreground). Leaves state untouched while a prompt is undecided.
+  // at launch and on every foreground).
   const refreshPermissions = async () => {
     try {
       const foreground = await Location.getForegroundPermissionsAsync();
       if (foreground.status === 'granted') {
         const background = await Location.getBackgroundPermissionsAsync();
         setLocationPermission(background.status === 'granted' ? 'full' : 'foreground');
-      } else if (foreground.status === 'denied') {
-        setLocationPermission('denied');
+      } else {
+        setLocationPermission(
+          foreground.status === 'denied' ? 'denied' : 'undetermined'
+        );
       }
       const notif = await Notifications.getPermissionsAsync();
       if (notif.status === 'granted') {
@@ -210,11 +237,20 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  // Prompts. Called when a reminder is saved, not at launch, so the user knows
+  // what the questions are for.
   const requestPermissions = async () => {
     try {
-      // Request notification permissions
-      const { status: notifStatus } = await Notifications.requestPermissionsAsync();
-      setNotificationPermission(notifStatus === 'granted' ? 'granted' : 'denied');
+      // Alert does nothing in a browser, and there is no background location
+      // there to explain.
+      if (
+        Platform.OS !== 'web' &&
+        locationPermission !== 'full' &&
+        !(await explainBackgroundLocation())
+      ) {
+        await refreshPermissions();
+        return;
+      }
 
       // Request location permissions
       const { status: foregroundStatus } = await Location.requestForegroundPermissionsAsync();
@@ -225,6 +261,9 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setLocationPermission('denied');
       }
+
+      const { status: notifStatus } = await Notifications.requestPermissionsAsync();
+      setNotificationPermission(notifStatus === 'granted' ? 'granted' : 'denied');
     } catch (error) {
       // Requesting can throw when the platform usage-description strings
       // aren't present (e.g. running in Expo Go, which uses a generic
@@ -325,6 +364,16 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
     };
 
     setReminders(prevReminders => [newReminder, ...prevReminders]);
+
+    // Ask once per session at most; a refusal shows a banner instead.
+    if (
+      !permissionsRequested.current &&
+      locationPermission !== 'denied' &&
+      (locationPermission !== 'full' || notificationPermission === null)
+    ) {
+      permissionsRequested.current = true;
+      await requestPermissions();
+    }
 
     // Set up geofencing only once for all reminders
     await setupGeofencing();
@@ -562,6 +611,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
         getRemindersByLocation,
         checkProximity,
         locationPermission,
+        requestPermissions,
         notificationPermission,
         // Subscription-related
         isPremium,

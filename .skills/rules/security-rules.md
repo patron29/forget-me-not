@@ -83,8 +83,9 @@ owner is told.
   anyone can read it, so it must never hold a private credential. Limits on
   the Places key are set in Google Cloud; `placesService.ts` sends the app's
   identifiers they need. The website uses its own key and never the app's.
-- **SEC-20** — `public/index.html` keeps the text `YOUR_GOOGLE_MAPS_API_KEY`
-  on purpose. Never put a real key there.
+- **SEC-20** — `public/index.html` loads no Google script and holds no API
+  key. Location search calls the Places API from `placesService.ts` with a key
+  from the environment. Never put a key in that file.
 - **SEC-21** — Premium comes from the RevenueCat entitlement `premium`. With no
   keys set the paywall is in demo mode and ignores a saved premium status
   (`SubscriptionContext.tsx`). Do not fake or work around it: creating the

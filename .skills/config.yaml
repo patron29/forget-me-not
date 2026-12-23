@@ -156,7 +156,7 @@ protected:
   - path: PRIVACY_POLICY.md
     rule: A promise to users, with a copy in src/screens/PrivacyScreen.tsx and one online. Change only with the owner's approval, and all copies together.
   - path: public/index.html
-    rule: Keep the placeholder key. Never a real one (SEC-20).
+    rule: Holds no API key and loads no Google script (SEC-20).
 
 # --- Validation --------------------------------------------------------------
 validation:

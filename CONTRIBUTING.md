@@ -56,8 +56,8 @@ device — background location behaves differently on each).
 - **Secrets and credentials.** Never commit an API key, SDK key, token,
   service-account JSON, or a populated `.env`. `.env` and
   `google-service-account.json` are gitignored — do not add them, do not
-  paste real values into `.env.example` or `public/index.html` (which keeps
-  the `YOUR_GOOGLE_MAPS_API_KEY` placeholder on purpose).
+  paste real values into `.env.example` or `public/index.html` (which holds
+  no key: location search reads its key from the environment).
 - **The RevenueCat paywall's demo-mode behavior.** No RevenueCat project
   exists yet, so the paywall runs in demo mode. Do not rework it to fake
   subscriptions; creating the project is an owner task.

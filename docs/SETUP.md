@@ -43,8 +43,8 @@ values in a doc, a commit, or `.env.example`):
 Notes:
 
 - `.env` is gitignored. Never commit it, and never paste a real key into
-  `.env.example` or `public/index.html` (which keeps the
-  `YOUR_GOOGLE_MAPS_API_KEY` placeholder on purpose).
+  `.env.example` or `public/index.html` (which holds no key: location
+  search reads its key from the environment).
 - **Without the Places key**, location search does not work; the rest of
   the app (creating reminders with a manually picked location, history,
   settings) still runs.

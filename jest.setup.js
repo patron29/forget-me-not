@@ -114,3 +114,11 @@ global.console = {
   warn: jest.fn(),
   error: jest.fn(),
 };
+
+// A test that needs an answer from the network replaces this with its own fake.
+global.fetch = jest.fn(() =>
+  Promise.reject(new Error('Tests must not use the network'))
+);
+
+// Styles are made by Metro, which does not run under jest.
+jest.mock('./global.css', () => ({}));

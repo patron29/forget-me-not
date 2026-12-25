@@ -13,6 +13,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 - Places of earlier reminders are offered when choosing a place, also without a search.
 - Directions to a reminder's place, in the map app.
+- Tests for every screen, component, service and the background task. CI measures
+  coverage over all source files and fails when it drops below the set floors.
 - The agent system from agentic-scaffold 2.2.0: `SKILLS.md` as the single
   entry point for AI coding assistants, the rules, agents, prompts and
   skills under `.skills/`, the `docs/` tree, adapters for each assistant,
@@ -50,6 +52,11 @@ Changed, Deprecated, Removed, Fixed or Security.
   saved under the name of the first.
 - Results of an earlier place search no longer replace those of the current one.
 - The README and the store listing text say what is sent to Google Places.
+- Finding your position can be started again after it was cancelled and then failed. It
+  kept saying "Finding you" before.
+- A place chosen after switching chain mode off is no longer saved under the name of the
+  business.
+- Places opens with an old reminder whose place has no name; it crashed before.
 
 ### Security
 

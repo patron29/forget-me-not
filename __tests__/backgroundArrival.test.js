@@ -29,6 +29,18 @@ const stored = async () => JSON.parse(await AsyncStorage.getItem('reminders'));
 const arrive = (coords = HERE) => runTask({ data: { locations: [{ coords }] }, error: null });
 const bodies = () => Notifications.scheduleNotificationAsync.mock.calls.map(([n]) => n.content.body);
 
+// The app remembers what fired until it is closed. Each test starts an hour
+// after the last, so a reminder is due again. Only the date is fake.
+let hours = 0;
+beforeEach(() => {
+  hours += 1;
+  jest.useFakeTimers({
+    now: Date.now() + hours * 60 * 60 * 1000,
+    doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate', 'clearImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'],
+  });
+});
+afterEach(() => jest.useRealTimers());
+
 describe('reminding with the app closed', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
@@ -61,7 +73,7 @@ describe('reminding with the app closed', () => {
     const start = Date.parse('2026-03-08T06:50:00.000Z');
     jest.useFakeTimers({ now: start, doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate', 'setTimeout'] });
     try {
-      await save([reminder('a')]);
+      await save([reminder('summer time')]);
       // Across the start of summer time in the US at 07:00 UTC
       for (let minutes = 0; minutes < 15; minutes += 0.5) {
         jest.setSystemTime(start + minutes * MINUTE);
@@ -112,13 +124,13 @@ describe('reminding with the app closed', () => {
 
   it('keeps what the user changed during a slow lookup', async () => {
     checkChainProximity.mockImplementation(async () => {
-      await save([chain('a', { text: 'Edited' }), reminder('new', { location: { name: 'Gym', ...AWAY } })]);
+      await save([chain('pills', { text: 'Edited' }), reminder('new', { location: { name: 'Gym', ...AWAY } })]);
       return { name: 'CVS', ...HERE };
     });
-    await save([chain('a'), reminder('deleted', { location: { name: 'Gym', ...AWAY } })]);
+    await save([chain('pills'), reminder('deleted', { location: { name: 'Gym', ...AWAY } })]);
     await arrive();
     const after = await stored();
-    expect(after.map((r) => r.id)).toEqual(['a', 'new']);
+    expect(after.map((r) => r.id)).toEqual(['pills', 'new']);
     expect(after[0]).toMatchObject({ text: 'Edited', triggeredCount: 1 });
   });
 

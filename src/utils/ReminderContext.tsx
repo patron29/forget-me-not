@@ -86,6 +86,46 @@ Notifications.setNotificationHandler({
   }),
 });
 
+type Firing = Pick<Reminder, 'triggeredCount' | 'lastTriggeredAt'>;
+
+// The background task and the open app each hold their own copy of the
+// reminders. These two are shared, so neither repeats what the other has shown
+// nor saves over when that was.
+const firings = new Map<string, Firing>();
+const beingShown = new Set<string>();
+
+/** Adds what fired since these reminders were read. */
+const withFirings = (reminders: Reminder[]): Reminder[] =>
+  reminders.map((r) => {
+    const firing = firings.get(r.id);
+    if (!firing) return r;
+    const known = Date.parse(r.lastTriggeredAt ?? '');
+    return known >= Date.parse(firing.lastTriggeredAt!) ? r : { ...r, ...firing };
+  });
+
+/**
+ * Shows a reminder, unless another check is showing it or has just done so.
+ * One that fails does not count as fired, so the next position tries again.
+ */
+const fireOnce = async (reminder: Reminder, show: () => Promise<unknown>): Promise<boolean> => {
+  const { id } = reminder;
+  if (beingShown.has(id) || !canTrigger(firings.get(id)?.lastTriggeredAt)) return false;
+  beingShown.add(id);
+  try {
+    await show();
+    firings.set(id, {
+      triggeredCount: (reminder.triggeredCount || 0) + 1,
+      lastTriggeredAt: new Date().toISOString(),
+    });
+    return true;
+  } catch (error) {
+    console.error('Error sending notification:', error);
+    return false;
+  } finally {
+    beingShown.delete(id);
+  }
+};
+
 /**
  * Says why location is needed all the time before the system asks for it.
  * Google Play requires this text to appear in the app first. Resolves to
@@ -309,7 +349,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   const saveReminders = async () => {
     if (persistenceBlocked.current) return;
     try {
-      await AsyncStorage.setItem('reminders', JSON.stringify(reminders));
+      await AsyncStorage.setItem('reminders', JSON.stringify(withFirings(reminders)));
     } catch (error) {
       console.error('Error saving reminders:', error);
     }
@@ -446,8 +486,8 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
 
   const checkProximity = async (currentLocation: Coords) => {
     try {
-      const activeReminders = reminders.filter(r => !r.completed);
-      const remindersToUpdate: string[] = [];
+      const activeReminders = withFirings(reminders).filter(r => !r.completed);
+      let hasFired = false;
 
       for (const reminder of activeReminders) {
         // Throttled reminders can't fire regardless of proximity — skip them
@@ -475,7 +515,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
           }
         } else {
           // Regular mode: Check distance to all locations in the array
-          const locationsToCheck = reminder.location.locations || [{
+          const locationsToCheck = reminder.location.locations?.length ? reminder.location.locations : [{
             latitude: reminder.location.latitude,
             longitude: reminder.location.longitude,
             name: reminder.location.name,
@@ -492,24 +532,14 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
         }
 
         if (shouldTrigger) {
-          await sendNotification(reminder, matchedLocation);
-          remindersToUpdate.push(reminder.id);
+          const fired = await fireOnce(reminder, () => sendNotification(reminder, matchedLocation));
+          hasFired = fired || hasFired;
         }
       }
 
       // Update all triggered reminders in one batch
-      if (remindersToUpdate.length > 0) {
-        setReminders(prevReminders =>
-          prevReminders.map(r =>
-            remindersToUpdate.includes(r.id)
-              ? {
-                  ...r,
-                  triggeredCount: r.triggeredCount + 1,
-                  lastTriggeredAt: new Date().toISOString()
-                }
-              : r
-          )
-        );
+      if (hasFired) {
+        setReminders(withFirings);
       }
     } catch (error) {
       console.error('Error checking proximity:', error);
@@ -654,7 +684,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
       return;
     }
 
-    const reminders = parseStoredReminders(savedReminders);
+    const reminders = withFirings(parseStoredReminders(savedReminders));
     const activeReminders = reminders.filter((r) => !r.completed);
 
     if (activeReminders.length === 0) {
@@ -662,8 +692,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
     }
 
     const now = Date.now();
-    // id -> new lastTriggeredAt for reminders that fired this pass.
-    const triggerUpdates = new Map<string, string>();
+    let hasFired = false;
 
     for (const reminder of activeReminders) {
       // Throttled reminders can't fire regardless of proximity — skip them
@@ -694,7 +723,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
         }
       } else {
         // Regular mode: Check distance to all locations in the array
-        const locationsToCheck = reminder.location.locations || [{
+        const locationsToCheck = reminder.location.locations?.length ? reminder.location.locations : [{
           latitude: reminder.location.latitude,
           longitude: reminder.location.longitude,
           name: reminder.location.name,
@@ -718,8 +747,8 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
           locationText = `${matchedLocation.name}${matchedLocation.address ? ` (${matchedLocation.address})` : ''}`;
         }
 
-        try {
-          await Notifications.scheduleNotificationAsync({
+        const fired = await fireOnce(reminder, () =>
+          Notifications.scheduleNotificationAsync({
             content: {
               title: 'Forget Me Not!',
               body: `${reminder.text} at ${locationText}`,
@@ -727,13 +756,9 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
               sound: true,
             },
             trigger: null,
-          });
-          // Only a reminder that was shown counts as fired; one that failed is
-          // tried again at the next position, and the others still go out.
-          triggerUpdates.set(reminder.id, new Date().toISOString());
-        } catch (notificationError) {
-          console.error('Error sending notification:', notificationError);
-        }
+          })
+        );
+        hasFired = fired || hasFired;
       }
     }
 
@@ -742,18 +767,9 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
     // deleted reminders — writing back our stale copy would resurrect deleted
     // reminders and drop edits. Re-read storage and merge only the trigger
     // metadata into the fresh array instead.
-    if (triggerUpdates.size > 0) {
+    if (hasFired) {
       const freshRaw = await AsyncStorage.getItem('reminders');
-      const fresh = parseStoredReminders(freshRaw);
-      const merged = fresh.map((r) =>
-        triggerUpdates.has(r.id)
-          ? {
-              ...r,
-              triggeredCount: (r.triggeredCount || 0) + 1,
-              lastTriggeredAt: triggerUpdates.get(r.id)!,
-            }
-          : r
-      );
+      const merged = withFirings(parseStoredReminders(freshRaw));
       await AsyncStorage.setItem('reminders', JSON.stringify(merged));
     }
   } catch (taskError) {

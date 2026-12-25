@@ -57,6 +57,10 @@ Changed, Deprecated, Removed, Fixed or Security.
 - A place chosen after switching chain mode off is no longer saved under the name of the
   business.
 - Places opens with an old reminder whose place has no name; it crashed before.
+- A reminder no longer comes twice when the phone reports two positions at the same time,
+  or when something is changed in the app just after it came. Whoever stays at the place
+  is still reminded every 15 minutes.
+- A reminder saved with an empty list of places comes at its own place; it never did before.
 
 ### Security
 

@@ -22,7 +22,7 @@ const groupByPlace = (reminders: Reminder[]): PlaceGroup[] => {
       if (group) group.reminders.push(reminder);
       else groups.set(reminder.location.name, { location: reminder.location, reminders: [reminder] });
     });
-  return [...groups.values()].sort((a, b) => a.location.name.localeCompare(b.location.name));
+  return [...groups.values()].sort((a, b) => (a.location.name ?? '').localeCompare(b.location.name ?? ''));
 };
 
 export default function LocationsScreen() {

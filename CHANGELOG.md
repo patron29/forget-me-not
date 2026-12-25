@@ -50,6 +50,11 @@ Changed, Deprecated, Removed, Fixed or Security.
   saved under the name of the first.
 - Results of an earlier place search no longer replace those of the current one.
 - The README and the store listing text say what is sent to Google Places.
+- Finding your position can be started again after it was cancelled and then failed. It
+  kept saying "Finding you" before.
+- A place chosen after switching chain mode off is no longer saved under the name of the
+  business.
+- Places opens with an old reminder whose place has no name; it crashed before.
 
 ### Security
 

@@ -342,9 +342,10 @@ export default function LocationPicker({ visible, reminderText, savedPlaces = []
       }
     } catch (error) {
       console.error('Error getting current location:', error);
-      if (!locationCancelledRef.current && isMountedRef.current) {
+      if (!isMountedRef.current) return;
+      setLoading(false);
+      if (!locationCancelledRef.current) {
         Alert.alert('Error', 'Could not get your current location');
-        setLoading(false);
       }
     }
   };
@@ -401,11 +402,10 @@ export default function LocationPicker({ visible, reminderText, savedPlaces = []
       setTimeout(() => navigation.navigate('Paywall'), 300);
       return;
     }
-    if (!isChainMode) {
-      setLocationName('');
-      setAddressSearchQuery('');
-      setAddressSearchResults([]);
-    }
+    // The name of a business does not belong to a single place, nor the reverse.
+    setLocationName(isChainMode ? locations[0]?.name ?? '' : '');
+    setAddressSearchQuery('');
+    setAddressSearchResults([]);
     setIsChainMode(!isChainMode);
   };
 

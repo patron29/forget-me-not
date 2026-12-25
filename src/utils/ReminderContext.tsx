@@ -643,7 +643,9 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
   }
 
   const { locations } = data;
-  const currentLocation = locations[0].coords;
+  // The system may deliver several positions at once, oldest first. Only the
+  // last one says where the phone is now.
+  const currentLocation = locations[locations.length - 1].coords;
 
   try {
     // Load reminders directly from AsyncStorage (not from React context)
@@ -709,8 +711,6 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
       }
 
       if (shouldTrigger) {
-        triggerUpdates.set(reminder.id, new Date().toISOString());
-
         // Send notification
         let locationText = reminder.location.name;
         if (matchedLocation && matchedLocation.name) {
@@ -718,15 +718,22 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
           locationText = `${matchedLocation.name}${matchedLocation.address ? ` (${matchedLocation.address})` : ''}`;
         }
 
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: 'Forget Me Not!',
-            body: `${reminder.text} at ${locationText}`,
-            data: { reminderId: reminder.id },
-            sound: true,
-          },
-          trigger: null,
-        });
+        try {
+          await Notifications.scheduleNotificationAsync({
+            content: {
+              title: 'Forget Me Not!',
+              body: `${reminder.text} at ${locationText}`,
+              data: { reminderId: reminder.id },
+              sound: true,
+            },
+            trigger: null,
+          });
+          // Only a reminder that was shown counts as fired; one that failed is
+          // tried again at the next position, and the others still go out.
+          triggerUpdates.set(reminder.id, new Date().toISOString());
+        } catch (notificationError) {
+          console.error('Error sending notification:', notificationError);
+        }
       }
     }
 

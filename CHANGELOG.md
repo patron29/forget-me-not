@@ -42,3 +42,15 @@ Changed, Deprecated, Removed, Fixed or Security.
 - Changing the place of a reminder keeps every place that was chosen, not only
   the first, and no longer replaces text being typed for a new reminder.
 - The "Notifications are off" warning no longer offers to allow location.
+- When the phone reports several positions at once, the latest decides whether you have
+  arrived. The oldest did before, so a reminder could be late or not come at all.
+- A notification that fails no longer stops the other reminders for the same place, and
+  is tried again.
+- Removing a chosen place also removes its name, so the next place you choose is not
+  saved under the name of the first.
+- Results of an earlier place search no longer replace those of the current one.
+- The README and the store listing text say what is sent to Google Places.
+
+### Security
+
+- Updated `parse5`, used only by the test tools, for a published advisory.

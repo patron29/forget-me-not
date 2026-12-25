@@ -130,6 +130,10 @@ export default function LocationPicker({ visible, reminderText, savedPlaces = []
       searchTimeoutRef.current = null;
     }
 
+    // Set once the query has changed: an answer that arrives later is for an
+    // older search and must not replace the present results.
+    let outdated = false;
+
     if (addressSearchQuery.length >= 3) {
       setSearchingAddresses(true);
       setSearchError(false);
@@ -138,13 +142,13 @@ export default function LocationPicker({ visible, reminderText, savedPlaces = []
         try {
           const results = await autocompleteSearch(addressSearchQuery, currentLocation);
 
-          if (isMountedRef.current) {
+          if (isMountedRef.current && !outdated) {
             setAddressSearchResults(results || []);
             setSearchingAddresses(false);
           }
         } catch (error) {
           console.error('[LocationPicker] Error searching addresses:', error);
-          if (isMountedRef.current) {
+          if (isMountedRef.current && !outdated) {
             setAddressSearchResults([]);
             setSearchingAddresses(false);
             // A PlacesApiKeyError means search is misconfigured (e.g. expired
@@ -160,6 +164,7 @@ export default function LocationPicker({ visible, reminderText, savedPlaces = []
     }
 
     return () => {
+      outdated = true;
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
         searchTimeoutRef.current = null;
@@ -223,7 +228,13 @@ export default function LocationPicker({ visible, reminderText, savedPlaces = []
   };
 
   const handleRemoveLocation = (locationId: string) => {
-    setLocations(prev => prev.filter(loc => loc.id !== locationId));
+    const removed = locations.find(loc => loc.id === locationId);
+    const rest = locations.filter(loc => loc.id !== locationId);
+    setLocations(rest);
+    // A name taken from this place goes with it; one the user typed stays.
+    if (removed && locationName === removed.name) {
+      setLocationName(rest[0]?.name ?? '');
+    }
   };
 
   const locationCancelledRef = useRef<boolean>(false);

@@ -162,7 +162,7 @@ Background location tracking ensures you never miss a reminder, even when the ap
 • Multiple locations per reminder
 
 🔒 PRIVACY FIRST
-Your data stays on your device. We don't upload your locations or reminders to any server.
+Your reminders are stored on your device. There is no account. Place search and chain reminders use Google Places.
 
 Stop forgetting. Start remembering.
 Download Forget Me Not today!

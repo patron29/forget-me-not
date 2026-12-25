@@ -170,8 +170,13 @@ The app uses Expo Location's geofencing capabilities to monitor your location in
 
 ## Privacy & Data
 
-- All location data and reminders are stored locally on your device
-- No data is sent to external servers
+- Reminders are stored locally on your device; there is no account and no server of ours
+- Searching for a place sends the search text to Google Places, together with your
+  position when you have used "Use where I am now"
+- Chain reminders send the business name and your position to Google Places to find
+  branches nearby
+- "Directions" opens Google Maps with the coordinates of the place
+- Subscriptions are handled by RevenueCat and the app store
 - Location tracking only occurs for active reminders
 - You can disable location permissions at any time
 

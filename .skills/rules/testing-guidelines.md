@@ -82,3 +82,9 @@ here so that a green run means something.
 - **TG-23** — There is no test on a device. Say in the pull request how a
   change to location, notifications or permissions was tried, and on what.
   The app does not run fully in Expo Go; see `docs/SETUP.md`.
+- **TG-24**: `npm run test:coverage` counts every source file. CI runs it and
+  fails below the floors under `coverageThreshold` in `package.json`. Raise a
+  floor when you can; never lower one to get a green run.
+- **TG-25**: `__tests__/app.test.js` drives the whole app on a phone and
+  `__tests__/browser.test.js` the website. Without a fake of its own, a test
+  that uses the network fails.

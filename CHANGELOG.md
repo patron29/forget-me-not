@@ -13,6 +13,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 - Places of earlier reminders are offered when choosing a place, also without a search.
 - Directions to a reminder's place, in the map app.
+- Tests for every screen, component, service and the background task. CI measures
+  coverage over all source files and fails when it drops below the set floors.
 - The agent system from agentic-scaffold 2.2.0: `SKILLS.md` as the single
   entry point for AI coding assistants, the rules, agents, prompts and
   skills under `.skills/`, the `docs/` tree, adapters for each assistant,

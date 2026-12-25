@@ -63,6 +63,20 @@
       "<rootDir>/jest.setup.js"
     ],
     "testTimeout": 20000,
+    "collectCoverageFrom": [
+      "App.js",
+      "index.js",
+      "src/**/*.{ts,tsx}",
+      "!src/test-utils.tsx"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 98,
+        "branches": 95,
+        "functions": 98,
+        "lines": 98
+      }
+    },
     "modulePathIgnorePatterns": [
       "<rootDir>/node_modules/",
       "<rootDir>/.expo/"

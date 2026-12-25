@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { render, waitFor, act } from '@testing-library/react-native';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeProvider, useTheme } from '../src/utils/ThemeContext';
 
@@ -78,5 +78,38 @@ describe('ThemeContext', () => {
       await captured.setTheme('dark');
     });
     expect(captured.colors.background).not.toBe(lightBg);
+  });
+
+  it('follows the phone when it turns dark while the app is open', async () => {
+    let change;
+    const remove = jest.fn();
+    const listen = jest.spyOn(Appearance, 'addChangeListener').mockImplementation((listener) => {
+      change = listener;
+      return { remove };
+    });
+    const { unmount } = renderProvider();
+    await waitFor(() => expect(captured.isLoaded).toBe(true));
+    act(() => change({ colorScheme: 'dark' }));
+    expect(captured.isDark).toBe(true);
+    unmount();
+    expect(remove).toHaveBeenCalledTimes(1);
+    listen.mockRestore();
+  });
+
+  it('still works when the choice cannot be read or saved', async () => {
+    const read = jest.spyOn(AsyncStorage, 'getItem').mockRejectedValue(new Error('broken'));
+    const write = jest.spyOn(AsyncStorage, 'setItem').mockRejectedValue(new Error('full'));
+    renderProvider();
+    await waitFor(() => expect(captured.isLoaded).toBe(true));
+    await act(async () => {
+      await captured.setTheme('dark');
+    });
+    expect(captured.isDark).toBe(true);
+    read.mockRestore();
+    write.mockRestore();
+  });
+
+  it('cannot be used outside its provider', () => {
+    expect(() => render(<Capture />)).toThrow('useTheme must be used within a ThemeProvider');
   });
 });

@@ -39,15 +39,17 @@ describe('background location task', () => {
   });
 
   it('sends the other reminders when one fails, and tries that one again', async () => {
+    // Not the ones of the tests above: the app remembers that those fired.
+    await AsyncStorage.setItem('reminders', JSON.stringify([reminder('bread'), reminder('jam')]));
     Notifications.scheduleNotificationAsync.mockRejectedValueOnce(new Error('system refused'));
     await arrive(at(shop.latitude));
     expect((await saved()).map((r) => [r.id, r.triggeredCount])).toEqual([
-      ['milk', 0],
-      ['eggs', 1],
+      ['bread', 0],
+      ['jam', 1],
     ]);
 
     await arrive(at(shop.latitude));
-    expect(notified()).toEqual(['milk', 'eggs', 'milk']);
+    expect(notified()).toEqual(['bread', 'jam', 'bread']);
     expect((await saved()).map((r) => r.triggeredCount)).toEqual([1, 1]);
   });
 });

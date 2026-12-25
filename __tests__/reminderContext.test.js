@@ -33,6 +33,18 @@ const reminder = (id, extra = {}) => ({
   ...extra,
 });
 
+// The app remembers what fired until it is closed. Each test starts an hour
+// after the last, so a reminder is due again. Only the date is fake.
+let hours = 0;
+beforeEach(() => {
+  hours += 1;
+  jest.useFakeTimers({
+    now: Date.now() + hours * 60 * 60 * 1000,
+    doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate', 'clearImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'],
+  });
+});
+afterEach(() => jest.useRealTimers());
+
 let context;
 const Probe = () => {
   context = useReminders();

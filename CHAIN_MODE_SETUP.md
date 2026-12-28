@@ -27,7 +27,7 @@ For the best experience, you'll need a Google Places API key:
 ### 2. Add Your API Key to the App
 
 The key is read from the `EXPO_PUBLIC_GOOGLE_PLACES_API_KEY` environment
-variable — never hardcode it in source. Copy `.env.example` to `.env` (which
+variable. Never hardcode it in source. Copy `.env.example` to `.env` (which
 is gitignored) and set your key there:
 
 ```bash

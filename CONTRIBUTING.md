@@ -39,7 +39,7 @@ diff tidy by hand: no unused imports/exports, no dead code, no
 
 If you touched geofencing, notifications, or permissions, say so in the
 PR description and note how you tested it (emulator/simulator vs real
-device — background location behaves differently on each).
+device. Background location behaves differently on each).
 
 ## What to include in a PR
 
@@ -55,7 +55,7 @@ device — background location behaves differently on each).
 
 - **Secrets and credentials.** Never commit an API key, SDK key, token,
   service-account JSON, or a populated `.env`. `.env` and
-  `google-service-account.json` are gitignored — do not add them, do not
+  `google-service-account.json` are gitignored. Do not add them, do not
   paste real values into `.env.example` or `public/index.html` (which holds
   no key: location search reads its key from the environment).
 - **The RevenueCat paywall's demo-mode behavior.** No RevenueCat project
@@ -68,7 +68,7 @@ device — background location behaves differently on each).
   refactors, reformatting, or renames.
 - **Release config without asking.** `app.json` version/bundle ids,
   `eas.json` profiles, and Android permissions (especially background
-  location) affect store review — flag changes to them in the PR.
+  location) affect store review. Flag changes to them in the PR.
 - **The store checklist in [README.md](README.md).** Only tick a checkbox
   when the underlying step is actually done (key rotated, project created,
   listing submitted).

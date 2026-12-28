@@ -134,38 +134,35 @@ Location-based reminders that notify you when you arrive at places.
 
 ### Full Description (4000 chars max):
 ```
-Never forget errands again! Forget Me Not reminds you of tasks when you arrive at specific locations.
+Forget Me Not reminds you of a task when you arrive at a place you chose.
 
-🎯 HOW IT WORKS
-Simply create a reminder, pick a location, and we'll notify you when you arrive. It's that simple!
+HOW IT WORKS
+Create a reminder and pick a location. We notify you when you arrive.
 
-✨ KEY FEATURES
+FEATURES
 
-📍 Location-Based Reminders
-Create reminders tied to specific places. Get notified automatically when you arrive at the grocery store, pharmacy, or any location you choose.
+Location-based reminders
+Tie a reminder to a place and get notified when you arrive at the grocery store, the pharmacy, or any location you choose.
 
-🏪 Chain/Franchise Mode (Premium)
-Set a reminder for "any CVS" or "any Starbucks" - we'll notify you when you arrive at ANY location of that business, not just one specific store.
+Chain/franchise mode (Premium)
+Set a reminder for "any CVS" or "any Starbucks" and we notify you when you arrive at any location of that business.
 
-📌 Multiple Locations (Premium)
-Add multiple locations to a single reminder. Perfect for errands that can be done at different places.
+Multiple locations (Premium)
+Add several locations to one reminder, for errands you can do at different places.
 
-🌙 Dark Mode
-Easy on the eyes with full dark mode support.
+Dark mode
+Every screen has a dark version.
 
-🔔 Smart Notifications
-Background location tracking ensures you never miss a reminder, even when the app is closed.
+Notifications in the background
+Background location tracking sends your reminder even when the app is closed.
 
-💎 PREMIUM FEATURES
+PREMIUM
 • Unlimited reminders (free version: 5)
 • Chain/franchise mode
 • Multiple locations per reminder
 
-🔒 PRIVACY FIRST
+PRIVACY
 Your reminders are stored on your device. There is no account. Place search and chain reminders use Google Places.
-
-Stop forgetting. Start remembering.
-Download Forget Me Not today!
 ```
 
 ---

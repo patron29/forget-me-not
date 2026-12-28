@@ -57,13 +57,13 @@ export default function ReminderListScreen() {
   const canAskForLocation = locationPermission === 'undetermined' && activeReminders.length > 0;
   const permissionWarning =
     canAskForLocation
-      ? 'Location access isn’t set up yet — reminders can’t work without it.'
+      ? 'Location access isn’t set up yet. Reminders can’t work without it.'
       : locationPermission === 'denied'
-        ? 'Location access is off — reminders can’t work without it.'
+        ? 'Location access is off. Reminders can’t work without it.'
         : locationPermission === 'foreground'
-          ? 'Location is set to “While Using” — reminders only fire with “Always” access.'
+          ? 'Location is set to “While Using”. Reminders only fire with “Always” access.'
           : notificationPermission === 'denied'
-            ? 'Notifications are off — you won’t see reminders when you arrive.'
+            ? 'Notifications are off. You won’t see reminders when you arrive.'
             : null;
 
   const openSystemSettings = () => {

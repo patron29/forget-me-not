@@ -1,4 +1,4 @@
-# Architecture — Forget Me Not
+# Architecture: Forget Me Not
 
 ## What it is
 
@@ -14,13 +14,13 @@ device. There is no backend, no sync, and no user account.
 | --- | --- |
 | Language | TypeScript 7.0.2 (`src/`, `.tsx`/`.ts`); JavaScript for tests and `App.js` |
 | Framework | React Native 0.88.1 + Expo SDK 58 (`expo` 58.1.1), React 19.3.1, new architecture enabled |
-| Navigation | React Navigation 7 — bottom tabs + native stack |
+| Navigation | React Navigation 7: bottom tabs + native stack |
 | Styling | NativeWind 4.2.7 + Tailwind CSS 3.4.19 (`global.css`) |
 | Storage | AsyncStorage 3.1.1 (local only) |
 | Location | `expo-location` 58 + `expo-task-manager` (background updates) |
 | Notifications | `expo-notifications` 58 |
 | Voice | `expo-speech` (text-to-speech) + `expo-speech-recognition` (voice input) |
-| Payments | RevenueCat via `react-native-purchases` 12.1.0 — **demo mode, no project/keys yet** |
+| Payments | RevenueCat via `react-native-purchases` 12.1.0, **demo mode, no project/keys yet** |
 | Places search | Google Places API (New, v1), direct HTTPS calls |
 | Tests | Jest 30 + jest-expo preset, `@testing-library/react-native` 12.9 |
 | Build/submit | EAS Build / EAS Submit (`eas.json`) |
@@ -85,7 +85,7 @@ Permissions required: foreground location, background location
 (`ACCESS_BACKGROUND_LOCATION`), notifications, microphone (voice input).
 Android also declares `FOREGROUND_SERVICE_LOCATION` and
 `RECEIVE_BOOT_COMPLETED`; iOS declares the `location` background mode.
-Background location is the hardest store-review risk — see
+Background location is the hardest store-review risk. See
 [README.md](../README.md) ("Production Release Checklist").
 
 ### Places search
@@ -95,13 +95,13 @@ directly over HTTPS:
 
 - `autocompleteSearch` → `POST https://places.googleapis.com/v1/places:autocomplete`
 - `getPlaceDetailsNew` → `GET https://places.googleapis.com/v1/places/{id}`
-- Text search (`places:searchText`) powers chain/franchise search — see
+- Text search (`places:searchText`) powers chain/franchise search. See
   [CHAIN_MODE_SETUP.md](../CHAIN_MODE_SETUP.md). A location can be marked
   `isChain` (`LocationData.isChain` in `src/types.ts`).
 
 The API key comes from `EXPO_PUBLIC_GOOGLE_PLACES_API_KEY`. `EXPO_PUBLIC_`
 vars are embedded in the client bundle, so the key must be restricted in
-Google Cloud Console (Places API only + app identifiers) — see
+Google Cloud Console (Places API only + app identifiers). See
 [SETUP.md](SETUP.md).
 
 ### Subscriptions (demo mode)
@@ -113,7 +113,7 @@ Google Cloud Console (Places API only + app identifiers) — see
 - SDK keys come from `EXPO_PUBLIC_REVENUECAT_IOS_KEY` /
   `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
 - **No RevenueCat project exists yet, so both keys are empty and the
-  paywall runs in demo mode — no purchases are possible.** The paywall UI
+  paywall runs in demo mode. No purchases are possible.** The paywall UI
   (`PaywallScreen`) is built; creating the project and setting the keys
   (local `.env` + EAS env vars) is an owner task. Do not rework the paywall
   to fake subscriptions.
@@ -133,13 +133,13 @@ nothing with it. Phones keep the system dialogs.
 | Service | Used for | State |
 | --- | --- | --- |
 | Google Places API (New, v1) | Business/location search | Live, but the key in git history is exposed and must be rotated by the owner |
-| RevenueCat | Premium subscriptions | Demo mode — no project yet |
+| RevenueCat | Premium subscriptions | Demo mode, no project yet |
 | Expo / EAS | Dev client, builds, submit | Project id `fcef49a9-0d48-46fd-882a-213e95f716fe` (`app.json`) |
 | Apple App Store / Google Play | Distribution | Not listed yet; no EAS iOS build run, no App Store Connect record |
 
 ## Deployment target
 
-The phone app uses EAS Build/Submit only — no local native builds in CI, no
+The phone app uses EAS Build/Submit only. No local native builds in CI, no
 backend to deploy. The web version (no geofencing or notifications) is at
 https://todo-voice-app-eight.vercel.app: Vercel builds it with `vercel.json`
 from `main`, and makes a preview for each pull request.
@@ -158,7 +158,7 @@ from `main`, and makes a preview for each pull request.
 - Jest (jest-expo preset), 10 suites / 68 tests in `__tests__/`, one suite
   per major module. `npm test`, `npm run test:watch`,
   `npm run test:coverage`.
-- `npm run typecheck` (`tsc --noEmit`) — keep clean.
+- `npm run typecheck` (`tsc --noEmit`): keep clean.
 - There is **no lint setup**: ESLint + `eslint-config-expo` cannot run
   while the project uses TypeScript 7.0.2 (`@typescript-eslint` has no TS 7
   support yet, and crashes at startup).
@@ -166,4 +166,4 @@ from `main`, and makes a preview for each pull request.
   once under full-suite parallel load and passes alone. Investigate a
   future red run there rather than assuming it is flaky.
 - CI runs typecheck, tests and the web export. No EAS build or real-device run has been done from this checkout
-  in the current pass — verify on a device/emulator before release.
+  in the current pass. Verify on a device/emulator before release.

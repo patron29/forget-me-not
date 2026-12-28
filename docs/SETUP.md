@@ -1,4 +1,4 @@
-# Setup — Forget Me Not
+# Setup: Forget Me Not
 
 Get the app running locally. For the architecture and the release
 checklist, see [ARCHITECTURE.md](ARCHITECTURE.md) and
@@ -8,7 +8,7 @@ checklist, see [ARCHITECTURE.md](ARCHITECTURE.md) and
 
 - **Node.js v20.19 or higher** (Expo SDK 58 requirement)
 - **npm** (comes with Node; `package-lock.json` is committed)
-- **Expo CLI** — used via `npx expo`, no global install needed
+- **Expo CLI**: used via `npx expo`, no global install needed
 - For a real run: an Android emulator/device or iOS simulator/device, and
   an Expo account (`patron29` owns the EAS project)
 
@@ -35,10 +35,10 @@ values in a doc, a commit, or `.env.example`):
 | Variable | What it is |
 | --- | --- |
 | `EXPO_PUBLIC_GOOGLE_PLACES_API_KEY` | Google Places API (New, v1) key |
-| `EXPO_PUBLIC_GOOGLE_PLACES_WEB_API_KEY` | Optional, website only — a second Places key restricted by web address. Without it, place search is off on the web |
+| `EXPO_PUBLIC_GOOGLE_PLACES_WEB_API_KEY` | Optional, website only. A second Places key restricted by web address. Without it, place search is off on the web |
 | `EXPO_PUBLIC_REVENUECAT_IOS_KEY` | RevenueCat iOS SDK key (`appl_…`) |
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` | RevenueCat Android SDK key (`goog_…`) |
-| `EXPO_PUBLIC_ANDROID_CERT_SHA1` | Optional — only if the Places key uses an Android app restriction |
+| `EXPO_PUBLIC_ANDROID_CERT_SHA1` | Optional, only if the Places key uses an Android app restriction |
 
 Notes:
 
@@ -49,8 +49,8 @@ Notes:
   the app (creating reminders with a manually picked location, history,
   settings) still runs.
 - **Without the RevenueCat keys**, the paywall runs in demo mode and
-  subscriptions cannot be purchased. That is the current expected state —
-  no RevenueCat project exists yet.
+  subscriptions cannot be purchased. That is the current expected state.
+  No RevenueCat project exists yet.
 - For EAS builds, set the same variables as EAS environment variables
   instead of relying on `.env`:
 
@@ -62,7 +62,7 @@ Notes:
   restriction to "Places API (New)", application restriction to the iOS
   bundle id `com.forgetmenot.app` and the Android package name + release
   signing SHA-1, plus a daily quota cap. An earlier key is exposed in the
-  repo's public git history — rotate it in the console before launch (an
+  repo's public git history. Rotate it in the console before launch (an
   owner task; see [README.md](../README.md)).
 
 ## First run
@@ -90,7 +90,7 @@ Other run targets:
 ```bash
 npm run android      # expo start --android
 npm run ios          # expo start --ios
-npm run web          # web — limited: no geofencing or notifications
+npm run web          # web, limited: no geofencing or notifications
 ```
 
 When the first reminder is saved the app explains why, then asks for location
@@ -103,13 +103,13 @@ time". If reminders never fire, check those permissions first (see
 ## Verify the setup
 
 ```bash
-npm test             # Jest — 10 suites, 68 tests, must be fully green
+npm test             # Jest: 10 suites, 68 tests, must be fully green
 npm run typecheck    # tsc --noEmit, must be clean
 npx expo export      # static web export into dist/ (gitignored)
 ```
 
 There is no lint script. ESLint is blocked upstream while the project
-uses TypeScript 7.0.2 — see rule CS-20 in
+uses TypeScript 7.0.2. See rule CS-20 in
 [coding-standards.md](../.skills/rules/coding-standards.md).
 
 ## Troubleshooting
@@ -125,5 +125,5 @@ uses TypeScript 7.0.2 — see rule CS-20 in
 - **Tests fail only in the full run, pass alone:** the `ThemeContext`
   suite has timed out once under parallel load. Re-run it alone
   (`npx jest __tests__/ThemeContext.test.js`) before assuming a real
-  failure — but do not dismiss a repeat without looking.
+  failure, but do not dismiss a repeat without looking.
 - **Port already in use:** `npx expo start --port <port>`.

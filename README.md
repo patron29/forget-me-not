@@ -76,7 +76,7 @@ A location-based reminder app that sends you notifications when you arrive at sp
 - Node.js v20.19 or higher (Expo SDK 58 requirement)
 - npm
 - Expo CLI (via `npx expo`)
-- A development build (`expo-dev-client`) — the app uses background location and native modules, so it does not run fully in Expo Go
+- A development build (`expo-dev-client`). The app uses background location and native modules, so it does not run fully in Expo Go
 
 ### Installation
 
@@ -99,7 +99,7 @@ npm run web        # Web browser (limited functionality)
 ### Tests and typecheck
 
 ```bash
-npm test           # Jest — 10 suites, 68 tests
+npm test           # Jest: 10 suites, 68 tests
 npm run typecheck  # tsc --noEmit
 ```
 
@@ -229,14 +229,14 @@ store listings only a human can set up:
 - [ ] **Create a RevenueCat project** with products `premium_monthly` /
       `premium_yearly`, an entitlement named `premium`, and a default
       offering containing both packages. Set `EXPO_PUBLIC_REVENUECAT_IOS_KEY`
-      and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in `.env` and EAS env vars —
-      without them the paywall runs in demo mode and cannot charge anyone.
+      and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in `.env` and EAS env vars.
+      Without them the paywall runs in demo mode and cannot charge anyone.
 - [ ] For each secret, register it for builds:
       `eas env:create --environment production --name <NAME> --value <VALUE>`
 
 ### Store listings
 
-- [x] **Host the privacy policy** (`PRIVACY_POLICY.md`) at a public URL — live at https://muse.ai/s/forget-me-not-privacy-policy-xcxh6xk1vbijxcg/5tXKm0chDeBsFEDN6O9G1y5ihqeFIz-PV9auPT5_Ftw
+- [x] **Host the privacy policy** (`PRIVACY_POLICY.md`) at a public URL. Live at https://muse.ai/s/forget-me-not-privacy-policy-xcxh6xk1vbijxcg/5tXKm0chDeBsFEDN6O9G1y5ihqeFIz-PV9auPT5_Ftw
 - [ ] **Google Play**: complete the background-location declaration (include a
       short video of the reminder flow) and the Data Safety form.
 - [ ] **App Store**: after the listing exists, put the numeric App Store ID in
@@ -260,7 +260,7 @@ user-facing `version` in `app.json` manually per release.
 
 ### Nice-to-have before launch
 
-- [ ] Add a crash-reporting SDK (e.g. `@sentry/react-native`) — crashes are
+- [ ] Add a crash-reporting SDK (e.g. `@sentry/react-native`). Crashes are
       currently only visible in local device logs.
 
 ## License

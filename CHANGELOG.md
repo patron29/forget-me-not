@@ -22,6 +22,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- Plainer wording in the location and notification warnings, and in the store
+  listing text.
 - New look on every screen, in the colours of the app icon, for light and dark.
   The tabs are now Reminders, Places, Done and Settings, with a side bar on
   tablets and wide windows.

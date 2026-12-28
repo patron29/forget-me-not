@@ -101,7 +101,7 @@ export default function VoiceInput({ onVoiceResult }: VoiceInputProps) {
       // Running where the native module isn't linked (e.g. Expo Go).
       Alert.alert(
         'Voice input unavailable',
-        'Speech recognition needs a development or production build of the app — it is not available in Expo Go.'
+        'Speech recognition needs a development or production build of the app. It is not available in Expo Go.'
       );
       return;
     }

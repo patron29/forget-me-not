@@ -58,31 +58,29 @@ export function Card({ children, style }: CardProps) {
 }
 
 interface EmptyStateProps {
-  icon?: IoniconName;
   title?: string;
   message?: string;
   hint?: string;
+  /** Something to do about it, below the text. */
+  children?: ReactNode;
 }
 
-export function EmptyState({ icon = 'location-outline', title, message, hint }: EmptyStateProps) {
+export function EmptyState({ title, message, hint, children }: EmptyStateProps) {
   const { colors, typography } = useTheme();
   return (
-    <View className="flex-1 items-center justify-center px-6 py-10">
-      <View
-        className="w-16 h-16 items-center justify-center mb-4"
-        style={{ backgroundColor: colors.sky, borderRadius: 32 }}
-      >
-        <Ionicons name={icon} size={30} color={colors.onSky} />
-      </View>
-      {title ? <Text style={[typography.title, { color: colors.text, textAlign: 'center' }]}>{title}</Text> : null}
+    <View className="flex-1 pt-8 pb-10">
+      {title ? (
+        <Text accessibilityRole="header" style={{ fontSize: 34, lineHeight: 38, fontWeight: '800', color: colors.text }}>
+          {title}
+        </Text>
+      ) : null}
       {message ? (
-        <Text style={[typography.body, { color: colors.textSecondary, textAlign: 'center', lineHeight: 23, marginTop: 6, maxWidth: 300 }]}>
+        <Text style={[typography.body, { fontSize: 18, color: colors.textSecondary, lineHeight: 26, marginTop: 10, maxWidth: 420 }]}>
           {message}
         </Text>
       ) : null}
-      {hint ? (
-        <Text style={[typography.caption, { color: colors.textMuted, textAlign: 'center', marginTop: 14 }]}>{hint}</Text>
-      ) : null}
+      {hint ? <Text style={[typography.caption, { color: colors.textMuted, marginTop: 14 }]}>{hint}</Text> : null}
+      {children}
     </View>
   );
 }

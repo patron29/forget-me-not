@@ -27,6 +27,9 @@ import type { Reminder, LocationData, ReminderActionError } from '../types';
 import type { RootStackParamList } from '../navigation';
 import { savedPlaces } from '../utils/savedPlaces';
 
+/** First reminders to start from; each one only fills in the text box. */
+const STARTERS = ['Buy milk', 'Pick up a prescription', 'Return library books'];
+
 export default function ReminderListScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -253,15 +256,35 @@ export default function ReminderListScreen() {
             </>
           }
           ListEmptyComponent={
-            <EmptyState
-              title="Nothing to remember"
-              message={
-                CAN_REMIND_ON_ARRIVAL
-                  ? 'Write what you need below, then choose the place. Your phone reminds you when you get there.'
-                  : 'Write what you need below, then choose the place.'
-              }
-              hint="For example: “Buy milk” at the grocery store"
-            />
+            <View className="flex-1 px-5">
+              <EmptyState
+                title="Nothing to remember"
+                message={
+                  CAN_REMIND_ON_ARRIVAL
+                    ? 'Write what you need below, then choose the place. Your phone reminds you when you get there.'
+                    : 'Write what you need below, then choose the place.'
+                }
+                hint="For example: “Buy milk” at the grocery store"
+              >
+                <View style={{ marginTop: 24, borderTopWidth: 1, borderTopColor: colors.border }}>
+                  {STARTERS.map((text) => (
+                    <TouchableOpacity
+                      key={text}
+                      className="flex-row items-center"
+                      style={{ minHeight: 56, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                      onPress={() => setInputText(text)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Start with: ${text}`}
+                    >
+                      <Ionicons name="add" size={22} color={colors.primary} />
+                      <Text className="flex-1" style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>
+                        {text}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </EmptyState>
+            </View>
           }
         />
 

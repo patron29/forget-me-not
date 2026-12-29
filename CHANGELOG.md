@@ -22,6 +22,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- An empty reminder list offers three examples. Tapping one fills in the text box.
+- On the website, keyboard focus is always visible.
 - Plainer wording in the location and notification warnings, and in the store
   listing text.
 - New look on every screen, in the colours of the app icon, for light and dark.

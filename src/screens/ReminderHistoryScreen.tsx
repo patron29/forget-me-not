@@ -77,7 +77,6 @@ export default function ReminderHistoryScreen() {
         contentContainerStyle={[column, { paddingHorizontal: 20, paddingBottom: 24, flexGrow: 1 }]}
         ListEmptyComponent={
           <EmptyState
-            icon="checkmark-done-outline"
             title={completed.length === 0 ? 'Nothing done yet' : 'Nothing in this period'}
             message={
               completed.length === 0

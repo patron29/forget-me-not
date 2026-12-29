@@ -69,6 +69,14 @@ it('is what the phone starts', () => {
 });
 
 describe('reminders', () => {
+  it('can start from an example, which only fills in the text', async () => {
+    await open();
+    await press(screen.getByLabelText('Start with: Pick up a prescription'));
+    expect(screen.getByLabelText('New reminder').props.value).toBe('Pick up a prescription');
+    expect(screen.getByText('Choose a place')).toBeTruthy();
+    expect(screen.getByText('0 of 5 free reminders in use')).toBeTruthy();
+  });
+
   it('go from a typed text and a place to the list and the phone', async () => {
     await open();
     expect(screen.getByText('Nothing to remember')).toBeTruthy();

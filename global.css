@@ -1,3 +1,10 @@
+/* Hallmark v2.0.0: a plain list, one input, the place as the point. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* The website only: keyboard focus is always visible. */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

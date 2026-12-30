@@ -23,6 +23,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- On the website every screen has its own address. It works when opened directly,
+  refreshed or shared.
 - Shadows are softer and tinted navy on light screens.
 - An empty reminder list offers three examples. Tapping one fills in the text box.
 - On the website, keyboard focus is always visible.

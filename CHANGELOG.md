@@ -70,4 +70,5 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Security
 
+- Browsers are told what each page may load, and other sites can no longer show it in a frame.
 - Updated `parse5`, used only by the test tools, for a published advisory.

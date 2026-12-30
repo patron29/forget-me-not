@@ -3,6 +3,16 @@
   "buildCommand": "npm run build:web",
   "outputDirectory": "dist",
   "framework": null,
+  "rewrites": [
+    {
+      "source": "/Main/:tab(Reminders|Places|Done|Settings)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:page(Paywall|Terms|Privacy)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

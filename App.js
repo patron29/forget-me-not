@@ -1,6 +1,6 @@
 import "./global.css";
 import React from 'react';
-import { StatusBar, useWindowDimensions } from 'react-native';
+import { Platform, StatusBar, useWindowDimensions } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -28,6 +28,24 @@ const TABS = [
   { name: 'Done', component: ReminderHistoryScreen, icon: 'checkmark-circle' },
   { name: 'Settings', component: SettingsScreen, icon: 'settings' },
 ];
+
+// The web address of each screen. vercel.json has to serve every one of them.
+export const linking = {
+  enabled: Platform.OS === 'web',
+  prefixes: [],
+  config: {
+    initialRouteName: 'Main',
+    screens: {
+      Main: {
+        path: 'Main',
+        screens: Object.fromEntries(TABS.map(({ name }) => [name, name])),
+      },
+      Paywall: 'Paywall',
+      Terms: 'Terms',
+      Privacy: 'Privacy',
+    },
+  },
+};
 
 function TabNavigator() {
   const { colors } = useTheme();
@@ -79,6 +97,7 @@ function AppContent() {
         backgroundColor={colors.background}
       />
       <NavigationContainer
+        linking={linking}
         theme={{
           dark: isDark,
           colors: {

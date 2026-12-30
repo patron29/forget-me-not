@@ -29,7 +29,7 @@ device. There is no backend, no sync, and no user account.
 
 ```
 index.js                  registerRootComponent(App)
-App.js                    NavigationContainer: tabs + stack
+App.js                    NavigationContainer: tabs + stack, web addresses
 src/
   screens/                ReminderList, ReminderHistory, Locations, Settings,
                           Paywall, Terms, Privacy (one file per screen)

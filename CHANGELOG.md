@@ -11,6 +11,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Links to the web app show a title, a description and a picture when shared.
 - Places of earlier reminders are offered when choosing a place, also without a search.
 - Directions to a reminder's place, in the map app.
 - Tests for every screen, component, service and the background task. CI measures
@@ -22,6 +23,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- Shadows are softer and tinted navy on light screens.
 - An empty reminder list offers three examples. Tapping one fills in the text box.
 - On the website, keyboard focus is always visible.
 - Plainer wording in the location and notification warnings, and in the store

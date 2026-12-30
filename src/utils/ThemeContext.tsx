@@ -128,7 +128,8 @@ export type Typography = typeof typography;
 
 // Theme-aware elevation presets. Shadows read darker/softer in dark mode.
 export function getElevation(isDark: boolean) {
-  const shadowColor = '#000';
+  // Navy from the palette on light screens, so a shadow looks like part of the page.
+  const shadowColor = isDark ? '#000' : '#0B3A55';
   return {
     none: {},
     sm: {
@@ -141,14 +142,14 @@ export function getElevation(isDark: boolean) {
     md: {
       shadowColor,
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: isDark ? 0.5 : 0.1,
+      shadowOpacity: isDark ? 0.5 : 0.08,
       shadowRadius: 12,
       elevation: 5,
     },
     lg: {
       shadowColor,
       shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: isDark ? 0.6 : 0.14,
+      shadowOpacity: isDark ? 0.6 : 0.12,
       shadowRadius: 24,
       elevation: 10,
     },

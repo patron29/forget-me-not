@@ -13,8 +13,8 @@ rules are in [.skills/rules/](.skills/rules); AI assistants start at
   `fix/<thing>`, `feat/<thing>`, `docs/<thing>`, `chore/<thing>`.
 - One logical change per commit. Write commit messages in the imperative
   mood ("Add radius picker", not "Added radius picker").
-- Do not commit directly to `main`. An AI assistant pushes only when its task
-  says so.
+- Do not commit directly to `main`. An AI assistant may push its branch, and
+  merge it once the checks pass.
 - Local `main` can be ahead of and behind `origin/main` with an **empty diff**
   (the same commit made again on the website). A plain `git pull` would then
   create a junk merge commit. Commit local work first, then
